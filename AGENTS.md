@@ -1,0 +1,2 @@
+# AutoPay Radar
+Stay within Phase 04 until Dhruv approves a later phase. Treat raw_data/ and data/raw/ as read-only. Keep source data, reference decisions, reports and derived outputs local. Never infer identities, dates, units, transaction counts or reuse rights. Preserve both sides of conflicts. Use synthetic workbooks only under pytest temporary paths. Run python -m pytest -q after code changes. Do not upload, publish or deploy.

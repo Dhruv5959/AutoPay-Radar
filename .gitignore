@@ -1,0 +1,20 @@
+raw_data/
+data/
+reports/
+*.xlsx
+*.xls*
+*.csv
+*.parquet
+*.duckdb*
+*.db
+.env*
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+Autopay radar plan.txt
+docs/data_quality_report.md
+docs/phase_04j_completion_report.md
+PROGRESS.md
+notebooks/02_exploratory_data_analysis.ipynb
+notebooks/05b_exploratory_analysis.ipynb
