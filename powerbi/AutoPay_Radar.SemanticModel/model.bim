@@ -1,0 +1,3115 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Fact_Execution\",\"Dim_Bank\",\"Dim_Date\",\"QualityCoverage\",\"QualityCounts\",\"DimDataQuality\",\"QualityIssues\",\"Cohort\",\"Segments\",\"Radar Measures\",\"ExportFolder\"]"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "en-US",
+    "cultures": [
+      {
+        "name": "en-US",
+        "linguisticMetadata": {
+          "content": {
+            "Entities": {
+              "cohort.population": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Cohort",
+                    "ConceptualProperty": "Population"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Population": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "dim_bank.bank_name": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Dim_Bank",
+                    "ConceptualProperty": "bank_name"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Bank": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "dim_date.year_month": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Dim_Date",
+                    "ConceptualProperty": "year_month"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Reporting month": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "dimdataquality.validation_status": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "DimDataQuality",
+                    "ConceptualProperty": "validation_status"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Status": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "qualitycoverage.filename_month": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "QualityCoverage",
+                    "ConceptualProperty": "filename_month"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "File month": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "qualitycoverage.source_state": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "QualityCoverage",
+                    "ConceptualProperty": "source_state"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Verification": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "qualityissues.issue_code": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "QualityIssues",
+                    "ConceptualProperty": "issue_code"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Issue": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.all_matched_change": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "All Matched Change"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Matched": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.all_reporting_change": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "All Reporting Change"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Changing list": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.analytical_coverage_": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Analytical Coverage %"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Coverage": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.approval_run_1": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Approval run 1"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Approval run 1": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.approval_run_2": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Approval run 2"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Approval run 2": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.approval_run_3": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Approval run 3"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Approval run 3": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.approval_run_4": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Approval run 4"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Approval run 4": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.approval_run_5": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Approval run 5"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Approval run 5": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.approval_volatility": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Approval Volatility"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "SD (pp)": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.average_approval_rate": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Average Approval Rate"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Average Approval Rate": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.average_bank_approval": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Average Bank Approval"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Approval": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.average_business_decline_rate": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Average Business Decline Rate"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Average Business Decline Rate": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.average_technical_decline_rate": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Average Technical Decline Rate"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Average Technical Decline Rate": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.balanced_banks": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Balanced Banks"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Balanced Banks": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.bank_approval_rank": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Bank Approval Rank"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Rank": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.banks_recording_a_decrease": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Banks Recording a Decrease"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Banks Recording a Decrease": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.banks_recording_an_increase": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Banks Recording an Increase"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Banks Recording an Increase": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.banks_under_investigation": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Banks Under Investigation"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Banks Under Investigation": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.bd_run_1": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "BD run 1"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "BD run 1": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.bd_run_2": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "BD run 2"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "BD run 2": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.bd_run_3": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "BD run 3"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "BD run 3": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.bd_run_4": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "BD run 4"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "BD run 4": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.bd_run_5": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "BD run 5"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "BD run 5": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.bias_evidence": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Bias Evidence"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Bias Evidence": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.calendar_anchor": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Calendar Anchor"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Availability": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.eligible_banks": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Eligible Banks"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Eligible Banks": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.eligible_months": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Eligible Months"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Eligible Months": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.eligible_records": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Eligible Records"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Eligible": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.held_records": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Held Records"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Held Records": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.high_bd": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "High BD"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "High BD": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.high_td": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "High TD"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "High TD": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.issue_occurrences": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Issue Occurrences"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Issue Occurrences": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.laggards": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Laggards"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Laggards": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.latest_valid_mom": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Latest Valid MoM"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Latest Valid MoM": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.leaders": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Leaders"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Leaders": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.may_composition": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "May Composition"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "May Composition": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.may_evidence": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "May Evidence"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "May Evidence": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.mom_approval_change_in_pp": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "MoM Approval Change in pp"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "MoM Approval Change in pp": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.month_availability": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Month Availability"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Available": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.most_stable": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Most Stable"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Most Stable": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.panel_bd": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Panel BD"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "BD": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.panel_months": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Panel Months"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Months": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.panel_td": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Panel TD"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "TD": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.peer_approval_benchmark": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Peer Approval Benchmark"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Peer Approval Benchmark": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.peer_volatility_benchmark": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Peer Volatility Benchmark"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Peer Volatility Benchmark": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.performance_gap": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Performance Gap"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Gap": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.performance_quadrant": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Performance Quadrant"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Classification": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.period_approval": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Period Approval"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Period Approval": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.period_caption": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Period Caption"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Period Caption": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.previous_month_approval": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Previous Month Approval"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Previous Month Approval": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.provisional_records": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Provisional Records"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Provisional": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.quarantined_records": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Quarantined Records"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Quarantine": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.segment_banks": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Segment Banks"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Segment Banks": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.status_rows": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Status Rows"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Status Rows": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.strong_and_consistent_banks": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Strong and Consistent Banks"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Strong and Consistent Banks": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.td_run_1": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "TD run 1"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "TD run 1": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.td_run_2": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "TD run 2"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "TD run 2": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.td_run_3": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "TD run 3"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "TD run 3": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.td_run_4": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "TD run 4"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "TD run 4": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.td_run_5": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "TD run 5"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "TD run 5": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.top_approval": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Top Approval"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Top Approval": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.top_months": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Top Months"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Eligible months": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "radar_measures.total_active_records": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Radar Measures",
+                    "ConceptualProperty": "Total Active Records"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Active": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "segments.segment": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Segments",
+                    "ConceptualProperty": "Segment"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Segment": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              }
+            },
+            "Language": "en-US",
+            "Version": "2.0.0"
+          },
+          "contentType": "json"
+        }
+      }
+    ],
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": false
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "ExportFolder",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ],
+        "expression": "\"C:\\PersonalStuff\\projects\\Bank_Data_Analytics\\reports\\analytical_outputs\\powerbi\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "0094e186-85bc-5984-9f32-efe95006bc30"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "261dad0c-e157-54c1-9824-acdd17159c7f",
+        "fromColumn": "bank_id",
+        "fromTable": "Fact_Execution",
+        "toColumn": "bank_id",
+        "toTable": "Dim_Bank"
+      },
+      {
+        "name": "451fbe82-c0e7-5b1a-9c44-d752722a1b3b",
+        "fromColumn": "reporting_month",
+        "fromTable": "Fact_Execution",
+        "toColumn": "date",
+        "toTable": "Dim_Date"
+      },
+      {
+        "name": "c26d990f-6917-5601-8527-e13f681735bd",
+        "fromColumn": "filename_month",
+        "fromTable": "QualityCounts",
+        "toColumn": "filename_month",
+        "toTable": "QualityCoverage"
+      },
+      {
+        "name": "4cfae00b-d52a-5e84-a59b-f9886c1b8076",
+        "fromColumn": "validation_status",
+        "fromTable": "QualityCounts",
+        "toColumn": "validation_status",
+        "toTable": "DimDataQuality"
+      },
+      {
+        "name": "690e265e-646d-51c8-b832-531d6ad30e5e",
+        "fromColumn": "validation_status",
+        "fromTable": "QualityIssues",
+        "toColumn": "validation_status",
+        "toTable": "DimDataQuality"
+      }
+    ],
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Fact_Execution",
+        "columns": [
+          {
+            "name": "record_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "79ad1e32-4bac-5fdd-9ae2-5fd71b875315",
+            "sourceColumn": "record_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "bank_id",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "9d5f62c8-d135-5786-9862-b39deef7e08c",
+            "sourceColumn": "bank_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reporting_month",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true,
+            "lineageTag": "575b8698-51a5-5bfe-89ad-b662b894e93d",
+            "sourceColumn": "reporting_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "approval_rate",
+            "dataType": "double",
+            "formatString": "0.00%",
+            "isHidden": true,
+            "lineageTag": "8eec42e7-967e-597b-ac5b-1913adcba42d",
+            "sourceColumn": "approval_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "bd_rate",
+            "dataType": "double",
+            "formatString": "0.00%",
+            "isHidden": true,
+            "lineageTag": "f774e676-8bae-5b5e-9094-33cf2764294d",
+            "sourceColumn": "bd_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "td_rate",
+            "dataType": "double",
+            "formatString": "0.00%",
+            "isHidden": true,
+            "lineageTag": "037324d8-88a4-506f-8541-d034db86e0a2",
+            "sourceColumn": "td_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "in_balanced_cohort",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "f8ff7bcc-2ccc-5f65-989f-bf29c0c93395",
+            "sourceColumn": "in_balanced_cohort",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_original",
+            "dataType": "boolean",
+            "isHidden": true,
+            "lineageTag": "90775fd6-6e96-5eec-a253-b285e1d3164f",
+            "sourceColumn": "is_original",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_rate_eligible",
+            "dataType": "boolean",
+            "isHidden": true,
+            "lineageTag": "11936ccb-301f-5b4d-b606-e912df694738",
+            "sourceColumn": "is_rate_eligible",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_verified",
+            "dataType": "boolean",
+            "isHidden": true,
+            "lineageTag": "d958c61e-3ccb-53cd-ac17-a46e37eacd86",
+            "sourceColumn": "source_verified",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "7f3b8aa6-d51f-598c-993b-bdb5e86524f9",
+        "partitions": [
+          {
+            "name": "Fact_Execution",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Input = Csv.Document(File.Contents(ExportFolder & \"\\FactExecution.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"record_id\", type text},",
+                "        {\"bank_id\", type text},",
+                "        {\"reporting_month\", type date},",
+                "        {\"approval_rate\", type number},",
+                "        {\"bd_rate\", type number},",
+                "        {\"td_rate\", type number},",
+                "        {\"in_balanced_cohort\", Int64.Type}",
+                "    }, \"en-US\"),",
+                "    UniqueRows = if Table.RowCount(Table.Distinct(Typed, {\"bank_id\",\"reporting_month\"})) <> Table.RowCount(Typed)",
+                "        or List.Count(List.Distinct(Typed[record_id])) <> Table.RowCount(Typed)",
+                "        then error \"Duplicate execution key\" else Typed,",
+                "    Early = Table.SelectRows(UniqueRows, each [reporting_month] >= #date(2025,1,1) and [reporting_month] <= #date(2025,5,1)),",
+                "    Presence = Table.Group(Early, {\"bank_id\"}, {{\"n\", each List.Count(List.Distinct([reporting_month])), Int64.Type}}),",
+                "    Members = List.Buffer(Table.SelectRows(Presence, each [n]=5)[bank_id]),",
+                "    Historical = Table.AddColumn(UniqueRows, \"is_original\", each List.Contains(Members,[bank_id]) and [reporting_month] <= #date(2025,5,1) and [reporting_month] >= #date(2025,1,1), type logical),",
+                "    // Check every key against the separate release membership ledger before exposing rate flags.",
+                "    Ledger = Table.PromoteHeaders(Csv.Document(File.Contents(ExportFolder & \"\\..\\cohort_membership.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),",
+                "    Verified = Table.NestedJoin(Historical, {\"record_id\",\"bank_id\"}, Ledger, {\"record_id\",\"bank_id\"}, \"audit\", JoinKind.LeftOuter),",
+                "    RateGate = Table.AddColumn(Verified, \"is_rate_eligible\", each if Table.RowCount([audit])=1 then true else error \"Eligibility ledger mismatch\", type logical),",
+                "    Evidence = Table.AddColumn(RateGate, \"source_verified\", each if [is_rate_eligible] and [reporting_month] <> null then true else error \"Unverified month\", type logical),",
+                "    Result = Table.RemoveColumns(Evidence, {\"audit\"})",
+                "in",
+                "    Result"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Bank",
+        "columns": [
+          {
+            "name": "bank_id",
+            "dataType": "string",
+            "isHidden": true,
+            "isKey": true,
+            "lineageTag": "74841825-a59d-5774-8ae8-f87b96199d04",
+            "sourceColumn": "bank_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "bank_name",
+            "dataType": "string",
+            "lineageTag": "5147ceed-9bed-581e-8d86-6ff1caac7f9d",
+            "sourceColumn": "bank_name",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "8e97240f-adc5-5e89-8ca0-33e4652c671f",
+        "partitions": [
+          {
+            "name": "Dim_Bank",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Input = Csv.Document(File.Contents(ExportFolder & \"\\DimBank.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"bank_id\", type text},",
+                "        {\"bank_name\", type text}",
+                "    }, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Date",
+        "columns": [
+          {
+            "name": "date",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd",
+            "isKey": true,
+            "lineageTag": "460fc068-d879-59ab-91a5-eac0190bded5",
+            "sourceColumn": "date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month_start",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd",
+            "lineageTag": "0566a63b-4526-5eb9-94a1-df942b418fac",
+            "sourceColumn": "month_start",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "year_month",
+            "dataType": "string",
+            "lineageTag": "6c9f2087-9f10-54c7-b6f0-81ae2543a164",
+            "sourceColumn": "year_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "lineageTag": "479e9ce0-a75b-5c40-a020-d9605c6ccee7",
+            "sourceColumn": "year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month_number",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "86a7d7dd-1f95-5145-9c1f-706a897b2679",
+            "sourceColumn": "month_number",
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time",
+        "lineageTag": "7acf8d82-431d-5a25-b2e8-1ad55e0dfc10",
+        "partitions": [
+          {
+            "name": "Dim_Date",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Input = Csv.Document(File.Contents(ExportFolder & \"\\DimDate.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"date\", type date},",
+                "        {\"month_start\", type date},",
+                "        {\"year_month\", type text},",
+                "        {\"year\", Int64.Type},",
+                "        {\"month_number\", Int64.Type}",
+                "    }, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "QualityCoverage",
+        "columns": [
+          {
+            "name": "filename_month",
+            "dataType": "string",
+            "isKey": true,
+            "lineageTag": "518cb3c2-1cbb-5fe5-9b11-9572d6c72e3e",
+            "sourceColumn": "filename_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "active_rows",
+            "dataType": "int64",
+            "lineageTag": "f0c9d5db-fb63-557b-8454-11df6f1fb800",
+            "sourceColumn": "active_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "confirmed_rows",
+            "dataType": "int64",
+            "lineageTag": "de789f3f-0c96-5782-8f4f-44f5a367cd50",
+            "sourceColumn": "confirmed_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "rate_eligible_rows",
+            "dataType": "int64",
+            "lineageTag": "330ed32d-5c8d-5705-b240-0cc13ce2b1ed",
+            "sourceColumn": "rate_eligible_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "balanced_rows",
+            "dataType": "int64",
+            "lineageTag": "286517fc-49bb-58e9-9c17-91697e3aaa08",
+            "sourceColumn": "balanced_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "provisional_rows",
+            "dataType": "int64",
+            "lineageTag": "4e20011a-bd08-5ac3-8883-447b276727ff",
+            "sourceColumn": "provisional_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "quarantined_rows",
+            "dataType": "int64",
+            "lineageTag": "a93e4f4c-3099-580b-843b-9b2caed99b8e",
+            "sourceColumn": "quarantined_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "unresolved_rows",
+            "dataType": "int64",
+            "lineageTag": "4eaa0fc1-d75a-5745-be82-7cfdcee2a3aa",
+            "sourceColumn": "unresolved_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "volume_eligible_rows",
+            "dataType": "int64",
+            "lineageTag": "651ee0fa-68fc-5eae-9d69-b8dddadfcdf7",
+            "sourceColumn": "volume_eligible_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "active_sources",
+            "dataType": "int64",
+            "lineageTag": "53a2d5fe-5416-5a1a-8249-1698623b9739",
+            "sourceColumn": "active_sources",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "replacement_rows",
+            "dataType": "int64",
+            "lineageTag": "49a39ab6-7251-5da9-b842-65dbe3aab23b",
+            "sourceColumn": "replacement_rows",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "heading_matches",
+            "dataType": "int64",
+            "lineageTag": "73a10a54-8a28-5ce4-af90-ac545fba221d",
+            "sourceColumn": "heading_matches",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "usable_share",
+            "dataType": "double",
+            "formatString": "0.00%",
+            "lineageTag": "747bd34d-939b-5a38-846d-35ad663fb560",
+            "sourceColumn": "usable_share",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "source_state",
+            "dataType": "string",
+            "lineageTag": "d3be849b-817e-5143-99e9-6ff1dd9f1798",
+            "sourceColumn": "source_state",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "b89eb3a4-d0d5-56d1-8424-7e43d712a3cc",
+        "partitions": [
+          {
+            "name": "QualityCoverage",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Input = Csv.Document(File.Contents(ExportFolder & \"\\QualityCoverage.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"filename_month\", type text},",
+                "        {\"active_rows\", Int64.Type},",
+                "        {\"confirmed_rows\", Int64.Type},",
+                "        {\"rate_eligible_rows\", Int64.Type},",
+                "        {\"balanced_rows\", Int64.Type},",
+                "        {\"provisional_rows\", Int64.Type},",
+                "        {\"quarantined_rows\", Int64.Type},",
+                "        {\"unresolved_rows\", Int64.Type},",
+                "        {\"volume_eligible_rows\", Int64.Type},",
+                "        {\"active_sources\", Int64.Type},",
+                "        {\"replacement_rows\", Int64.Type},",
+                "        {\"heading_matches\", Int64.Type},",
+                "        {\"usable_share\", type number}",
+                "    }, \"en-US\"),",
+                "    State = Table.AddColumn(Typed, \"source_state\", each if [confirmed_rows]=[active_rows] then \"Confirmed\" else if [confirmed_rows]=0 then \"Unresolved\" else \"Partial\", type text)",
+                "in",
+                "    State"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "QualityCounts",
+        "columns": [
+          {
+            "name": "filename_month",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "a6e8bdc5-ffc4-5acb-8458-5006277003e4",
+            "sourceColumn": "filename_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "validation_status",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "b63231fa-94bd-55f1-89eb-997fe84e2a00",
+            "sourceColumn": "validation_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "records",
+            "dataType": "int64",
+            "lineageTag": "080de245-1a2d-52b0-8fcf-1eaf119d2c98",
+            "sourceColumn": "records",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "5e34bd93-9759-5d4e-8236-972ee4b890a7",
+        "partitions": [
+          {
+            "name": "QualityCounts",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Input = Csv.Document(File.Contents(ExportFolder & \"\\QualityCounts.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"filename_month\", type text},",
+                "        {\"validation_status\", type text},",
+                "        {\"records\", Int64.Type}",
+                "    }, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimDataQuality",
+        "columns": [
+          {
+            "name": "validation_status",
+            "dataType": "string",
+            "isKey": true,
+            "lineageTag": "d57ad12c-ecd7-52c3-88ea-f20cb8654879",
+            "sourceColumn": "validation_status",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "390ee05b-2d88-545e-aee8-709b9bf0e63a",
+        "partitions": [
+          {
+            "name": "DimDataQuality",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Input = Csv.Document(File.Contents(ExportFolder & \"\\DimDataQuality.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"validation_status\", type text}",
+                "    }, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "QualityIssues",
+        "columns": [
+          {
+            "name": "validation_status",
+            "dataType": "string",
+            "lineageTag": "67785a09-7d24-56d6-8a05-79970f25e4f9",
+            "sourceColumn": "validation_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "issue_code",
+            "dataType": "string",
+            "lineageTag": "f9796da2-44c9-5089-9473-8d86a3ec7cc2",
+            "sourceColumn": "issue_code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "affected_rows",
+            "dataType": "int64",
+            "lineageTag": "76446b06-b2c2-55cf-83b3-c444b201131e",
+            "sourceColumn": "affected_rows",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "7b309b0c-fb0e-5ff1-a053-f9599d4db9cd",
+        "partitions": [
+          {
+            "name": "QualityIssues",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Input = Csv.Document(File.Contents(ExportFolder & \"\\QualityIssues.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Input, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {",
+                "        {\"validation_status\", type text},",
+                "        {\"issue_code\", type text},",
+                "        {\"affected_rows\", Int64.Type}",
+                "    }, \"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Cohort",
+        "columns": [
+          {
+            "name": "Population",
+            "dataType": "string",
+            "lineageTag": "7ffc3928-82a0-5589-ac17-ad216e221901",
+            "sourceColumn": "Population",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "5592a42d-1c0b-5aaf-b68c-32a87d1fd2c5",
+        "partitions": [
+          {
+            "name": "Cohort",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [Population=text], {{\"All eligible\"}, {\"Expanded 34\"}, {\"Original 39\"}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Segments",
+        "columns": [
+          {
+            "name": "Segment",
+            "dataType": "string",
+            "lineageTag": "e5e4ec81-1fe3-5bfb-84ef-41f93ae08a6c",
+            "sourceColumn": "Segment",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "510bebbd-ff3a-56c0-97a9-afd2cf99a7d8",
+        "partitions": [
+          {
+            "name": "Segments",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [Segment=text], {{\"Strong and Consistent\"}, {\"Strong but Inconsistent\"}, {\"Consistently Underperforming\"}, {\"Weak and Inconsistent\"}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Radar Measures",
+        "columns": [
+          {
+            "name": "Anchor",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "a1a7ff8a-a235-5772-b403-5609a826f5fc",
+            "sourceColumn": "Anchor",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "d5e2b247-a923-53b0-9074-bcea149882d3",
+        "measures": [
+          {
+            "name": "Total Active Records",
+            "description": "File-month inventory only. Independent of bank, reporting date and disposition.",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityCoverage[active_rows])",
+            "formatString": "#,0",
+            "lineageTag": "ea4f3e36-fe04-5b19-b974-3673fdca7d12"
+          },
+          {
+            "name": "Eligible Records",
+            "description": "File-month inventory only. Independent of bank, reporting date and disposition.",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityCoverage[rate_eligible_rows])",
+            "formatString": "#,0",
+            "lineageTag": "fde14de9-50d3-5c06-ae08-98606d92c755"
+          },
+          {
+            "name": "Provisional Records",
+            "description": "File-month inventory only. Independent of bank, reporting date and disposition.",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityCoverage[provisional_rows])",
+            "formatString": "#,0",
+            "lineageTag": "04ddad83-2ee0-50fb-a882-b785ae99191f"
+          },
+          {
+            "name": "Quarantined Records",
+            "description": "File-month inventory only. Independent of bank, reporting date and disposition.",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityCoverage[quarantined_rows])",
+            "formatString": "#,0",
+            "lineageTag": "7b49417d-97b7-524c-a3aa-ef17db9dcf9c"
+          },
+          {
+            "name": "Volume Eligible",
+            "description": "File-month inventory only. Independent of bank, reporting date and disposition.",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityCoverage[volume_eligible_rows])",
+            "formatString": "#,0",
+            "lineageTag": "d65c854e-41c2-525d-a37e-0fd59609e8ed"
+          },
+          {
+            "name": "Unresolved Rows",
+            "description": "File-month inventory only. Independent of bank, reporting date and disposition.",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityCoverage[unresolved_rows])",
+            "formatString": "#,0",
+            "lineageTag": "c91a17b6-e8ab-507b-8cf3-8c209bc7b508"
+          },
+          {
+            "name": "Analytical Coverage %",
+            "description": "Ratio of sums. All active records in the file selection remain in the denominator.",
+            "displayFolder": "01 Inventory",
+            "expression": "DIVIDE([Eligible Records], [Total Active Records])",
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "f30d1cff-5baa-51ba-98b0-667ff4b3ac1c"
+          },
+          {
+            "name": "Held Records",
+            "description": "01 Inventory / Held Records",
+            "displayFolder": "01 Inventory",
+            "expression": "[Provisional Records] + [Quarantined Records]",
+            "formatString": "#,0",
+            "lineageTag": "a7eeabc8-0f16-56d8-945f-df246111bfb9"
+          },
+          {
+            "name": "Status Rows",
+            "description": "01 Inventory / Status Rows",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityCounts[records])",
+            "formatString": "#,0",
+            "lineageTag": "0f753faa-c0eb-59e7-ab3b-7ef93597c194"
+          },
+          {
+            "name": "Issue Occurrences",
+            "description": "Release-wide occurrences. Overlapping issues cannot be summed to count unique observations.",
+            "displayFolder": "01 Inventory",
+            "expression": "SUM(QualityIssues[affected_rows])",
+            "formatString": "#,0",
+            "lineageTag": "75c27cdd-4834-510f-ac7f-631bc2a81958"
+          },
+          {
+            "name": "Confirmed Months",
+            "description": "01 Inventory / Confirmed Months",
+            "displayFolder": "01 Inventory",
+            "expression": "CALCULATE(COUNTROWS(QualityCoverage), QualityCoverage[source_state] = \"Confirmed\") + 0",
+            "formatString": "#,0",
+            "lineageTag": "697906ba-b2a5-5e32-839e-e774a297d98d"
+          },
+          {
+            "name": "File Months",
+            "description": "01 Inventory / File Months",
+            "displayFolder": "01 Inventory",
+            "expression": "COUNTROWS(QualityCoverage)",
+            "formatString": "#,0",
+            "lineageTag": "67cd52e8-8584-580a-9e52-80a67aaf0610"
+          },
+          {
+            "name": "Month Availability",
+            "description": "File month is applied to the calendar only for this availability lookup. ? unresolved, dot eligible, dash missing or held.",
+            "displayFolder": "01 Inventory",
+            "expression": [
+              "VAR fileKey = SELECTEDVALUE(QualityCoverage[filename_month])",
+              "VAR n = CALCULATE(COUNTROWS(Fact_Execution), TREATAS({fileKey}, Dim_Date[year_month]))",
+              "RETURN IF(HASONEVALUE(Dim_Bank[bank_name]) && NOT ISBLANK(fileKey),",
+              "    SWITCH(TRUE(), [Unresolved Rows] > 0, \"?\", n > 0, \"●\", \"–\"))"
+            ],
+            "lineageTag": "cfb84b4c-94d6-54fb-9952-07aee693ac98"
+          },
+          {
+            "name": "Availability Colour",
+            "description": "01 Inventory / Availability Colour",
+            "displayFolder": "01 Inventory",
+            "expression": "SWITCH([Month Availability], \"●\", \"#2DD4BF\", \"?\", \"#F59E0B\", \"#64748B\")",
+            "lineageTag": "c2495e90-168c-5a37-9e20-0debc45773d4"
+          },
+          {
+            "name": "Coverage Colour",
+            "description": "01 Inventory / Coverage Colour",
+            "displayFolder": "01 Inventory",
+            "expression": "IF([Analytical Coverage %] > 0, \"#2DD4BF\", \"#F87171\")",
+            "lineageTag": "003c748d-9e8a-5115-8e42-d5cbccfb9755"
+          },
+          {
+            "name": "Population Label",
+            "description": "02 Performance / Population Label",
+            "displayFolder": "02 Performance",
+            "expression": "IF(ISFILTERED(Cohort[Population]), SELECTEDVALUE(Cohort[Population], \"Choose one cohort\"), \"All eligible\")",
+            "lineageTag": "dd0aa41b-2ae3-505e-9140-cf588d98e104"
+          },
+          {
+            "name": "Average Approval Rate",
+            "description": "Arithmetic mean per eligible bank-month, scoped by reporting period, bank and population. No volume weights.",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "SWITCH([Population Label],",
+              "    \"Expanded 34\", CALCULATE(AVERAGE(Fact_Execution[approval_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),",
+              "    \"Original 39\", CALCULATE(AVERAGE(Fact_Execution[approval_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),",
+              "    \"All eligible\", AVERAGE(Fact_Execution[approval_rate]))"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "216907f4-a4f9-5a06-bd19-d6e44d0e2a94"
+          },
+          {
+            "name": "Average Business Decline Rate",
+            "description": "Arithmetic mean per eligible bank-month, scoped by reporting period, bank and population. No volume weights.",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "SWITCH([Population Label],",
+              "    \"Expanded 34\", CALCULATE(AVERAGE(Fact_Execution[bd_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),",
+              "    \"Original 39\", CALCULATE(AVERAGE(Fact_Execution[bd_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),",
+              "    \"All eligible\", AVERAGE(Fact_Execution[bd_rate]))"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "52f95f45-3c30-5841-ac55-dedc1c981026"
+          },
+          {
+            "name": "Average Technical Decline Rate",
+            "description": "Arithmetic mean per eligible bank-month, scoped by reporting period, bank and population. No volume weights.",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "SWITCH([Population Label],",
+              "    \"Expanded 34\", CALCULATE(AVERAGE(Fact_Execution[td_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),",
+              "    \"Original 39\", CALCULATE(AVERAGE(Fact_Execution[td_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),",
+              "    \"All eligible\", AVERAGE(Fact_Execution[td_rate]))"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "a2816807-74f2-55b5-a613-ef23c94da999"
+          },
+          {
+            "name": "Eligible Banks",
+            "description": "02 Performance / Eligible Banks",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "SWITCH([Population Label],",
+              "    \"Expanded 34\", CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),",
+              "    \"Original 39\", CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),",
+              "    \"All eligible\", DISTINCTCOUNT(Fact_Execution[bank_id]))"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "40465370-4355-54d6-9b9d-88bc88e7d3e0"
+          },
+          {
+            "name": "Eligible Months",
+            "description": "02 Performance / Eligible Months",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "SWITCH([Population Label],",
+              "    \"Expanded 34\", CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),",
+              "    \"Original 39\", CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),",
+              "    \"All eligible\", DISTINCTCOUNT(Fact_Execution[reporting_month]))"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "fcd45ecb-7668-58ae-96ad-e9fa9d22352a"
+          },
+          {
+            "name": "Latest Observed",
+            "description": "02 Performance / Latest Observed",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "SWITCH([Population Label],",
+              "    \"Expanded 34\", CALCULATE(MAX(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),",
+              "    \"Original 39\", CALCULATE(MAX(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),",
+              "    \"All eligible\", MAX(Fact_Execution[reporting_month]))"
+            ],
+            "formatString": "mmm yyyy",
+            "lineageTag": "e613de37-f540-5032-a8ec-aec49bcd2c40"
+          },
+          {
+            "name": "Period Caption",
+            "description": "02 Performance / Period Caption",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "VAR n = [Eligible Months]",
+              "RETURN IF(ISBLANK(n), \"No eligible observations\", FORMAT(n,\"0\") & \" observed  /  to \" & FORMAT([Latest Observed],\"MMM yyyy\"))"
+            ],
+            "lineageTag": "8c780b02-c2f0-5352-9fb1-7f0e2aa09414"
+          },
+          {
+            "name": "Trend Title",
+            "description": "02 Performance / Trend Title",
+            "displayFolder": "02 Performance",
+            "expression": "\"Monthly performance  /  \" & [Population Label] & \"  ·  \" & [Period Caption]",
+            "lineageTag": "b42945f2-1fe5-5e72-b7be-f6d04dd21a80"
+          },
+          {
+            "name": "Period Approval",
+            "description": "02 Performance / Period Approval",
+            "displayFolder": "02 Performance",
+            "expression": "IF(NOT ISBLANK([Average Approval Rate]),[Average Approval Rate])",
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "eb39bcbc-773d-5951-a223-35d28d78b310"
+          },
+          {
+            "name": "Top Approval",
+            "description": "02 Performance / Top Approval",
+            "displayFolder": "02 Performance",
+            "expression": [
+              "VAR who = SELECTEDVALUE(Dim_Bank[bank_id])",
+              "VAR leaders = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Approval Rate])), [Average Approval Rate], DESC, Dim_Bank[bank_id], ASC)",
+              "RETURN IF(CONTAINS(leaders, Dim_Bank[bank_id], who), [Average Approval Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "afeffe48-eaf4-5524-87d2-6b28902fcb19"
+          },
+          {
+            "name": "Top Months",
+            "description": "02 Performance / Top Months",
+            "displayFolder": "02 Performance",
+            "expression": "IF(NOT ISBLANK([Top Approval]), [Eligible Months])",
+            "formatString": "#,0",
+            "lineageTag": "b39240e8-3543-5379-8896-a8f20a8ca63f"
+          },
+          {
+            "name": "Average Bank Approval",
+            "description": "Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "CALCULATE(AVERAGE(Fact_Execution[approval_rate]), Fact_Execution[in_balanced_cohort] = 1)",
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "475f2785-6617-5c2a-9888-13d3c01fa089"
+          },
+          {
+            "name": "Panel BD",
+            "description": "Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "CALCULATE(AVERAGE(Fact_Execution[bd_rate]), Fact_Execution[in_balanced_cohort] = 1)",
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "2b243b80-f749-5a96-b9d3-ab6ea7740bd2"
+          },
+          {
+            "name": "Panel TD",
+            "description": "Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "CALCULATE(AVERAGE(Fact_Execution[td_rate]), Fact_Execution[in_balanced_cohort] = 1)",
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "a1ce366b-cad6-5aa6-82b5-188566906f68"
+          },
+          {
+            "name": "Panel Months",
+            "description": "Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), Fact_Execution[in_balanced_cohort] = 1)",
+            "formatString": "#,0",
+            "lineageTag": "bf51fe84-30b0-503d-b3d7-3b1696e290e7"
+          },
+          {
+            "name": "Balanced Banks",
+            "description": "Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), Fact_Execution[in_balanced_cohort] = 1)",
+            "formatString": "#,0",
+            "lineageTag": "21874867-44cc-5451-b9e0-03740d02636e"
+          },
+          {
+            "name": "Approval Volatility",
+            "description": "Population SD in points for a single expanded bank. Requires two or more observed dates.",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "IF(HASONEVALUE(Dim_Bank[bank_id]) && [Panel Months] >= 2,",
+              "    100 * CALCULATE(STDEVX.P(Fact_Execution, Fact_Execution[approval_rate]), Fact_Execution[in_balanced_cohort] = 1))"
+            ],
+            "formatString": "0.00\" pp\"",
+            "lineageTag": "5b992c18-d6e6-5344-bfa8-0e0f42792a33"
+          },
+          {
+            "name": "Peer Approval Benchmark",
+            "description": "Equally weighted mean of expanded bank statistics. Removes the bank selection and preserves date context.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "CALCULATE(AVERAGEX(VALUES(Dim_Bank[bank_id]), [Average Bank Approval]), REMOVEFILTERS(Dim_Bank))",
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "9de757fe-184e-5b6d-8d51-a526c5d294b4"
+          },
+          {
+            "name": "Peer Volatility Benchmark",
+            "description": "Equally weighted mean of expanded bank statistics. Removes the bank selection and preserves date context.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "CALCULATE(AVERAGEX(VALUES(Dim_Bank[bank_id]), [Approval Volatility]), REMOVEFILTERS(Dim_Bank))",
+            "formatString": "0.00\" pp\"",
+            "lineageTag": "4b18df54-928d-572b-945f-923ac3762baf"
+          },
+          {
+            "name": "Performance Gap",
+            "description": "Inclusive expanded mean reference, distinct from the leave-one-out SQL peer gap.",
+            "displayFolder": "03 Expanded panel",
+            "expression": "IF(NOT ISBLANK([Average Bank Approval]), 100 * ([Average Bank Approval] - [Peer Approval Benchmark]))",
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "0871d741-f483-5413-9c97-1a0d2ba04eab"
+          },
+          {
+            "name": "Performance Quadrant",
+            "description": "Descriptive mean thresholds. Equality counts as strong or steady. No rating for a single month.",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR a = [Average Bank Approval]",
+              "VAR v = [Approval Volatility]",
+              "VAR strong = a >= [Peer Approval Benchmark]",
+              "VAR steady = v <= [Peer Volatility Benchmark]",
+              "RETURN IF(NOT ISBLANK(a) && NOT ISBLANK(v),",
+              "    SWITCH(TRUE(), strong && steady, \"Strong and Consistent\",",
+              "        strong, \"Strong but Inconsistent\", steady, \"Consistently Underperforming\", \"Weak and Inconsistent\"))"
+            ],
+            "lineageTag": "f0acdbb0-60de-565f-971d-ac7c32eb970b"
+          },
+          {
+            "name": "Quadrant Colour",
+            "description": "03 Expanded panel / Quadrant Colour",
+            "displayFolder": "03 Expanded panel",
+            "expression": "SWITCH([Performance Quadrant], \"Strong and Consistent\", \"#34D399\", \"Strong but Inconsistent\", \"#FBBF24\", \"Consistently Underperforming\", \"#F59E0B\", \"Weak and Inconsistent\", \"#F87171\", \"#CBD5E1\")",
+            "lineageTag": "670ef2b8-426a-5913-b5c4-62f86bcd8d56"
+          },
+          {
+            "name": "Strong and Consistent Banks",
+            "description": "Count of selected expanded banks relative to the full peer reference. Priority means weak and inconsistent, an exploratory screen.",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR targetGroup = \"Strong and Consistent\"",
+              "RETURN IF([Panel Months] >= 2 && NOT ISBLANK(targetGroup),",
+              "    COUNTROWS(FILTER(VALUES(Dim_Bank[bank_id]), [Performance Quadrant] = targetGroup)) + 0)"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "c65e708b-56a2-5ea3-9351-5203ff9d5036"
+          },
+          {
+            "name": "Banks Under Investigation",
+            "description": "Count of selected expanded banks relative to the full peer reference. Priority means weak and inconsistent, an exploratory screen.",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR targetGroup = \"Weak and Inconsistent\"",
+              "RETURN IF([Panel Months] >= 2 && NOT ISBLANK(targetGroup),",
+              "    COUNTROWS(FILTER(VALUES(Dim_Bank[bank_id]), [Performance Quadrant] = targetGroup)) + 0)"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "d4ebb8cb-db93-57de-90aa-e42d9833a628"
+          },
+          {
+            "name": "Segment Banks",
+            "description": "Count of selected expanded banks relative to the full peer reference. Priority means weak and inconsistent, an exploratory screen.",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR targetGroup = SELECTEDVALUE(Segments[Segment])",
+              "RETURN IF([Panel Months] >= 2 && NOT ISBLANK(targetGroup),",
+              "    COUNTROWS(FILTER(VALUES(Dim_Bank[bank_id]), [Performance Quadrant] = targetGroup)) + 0)"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "ecc03659-2563-58f5-bef6-abda88fc5e2b"
+          },
+          {
+            "name": "Segment Colour",
+            "description": "03 Expanded panel / Segment Colour",
+            "displayFolder": "03 Expanded panel",
+            "expression": "SWITCH(SELECTEDVALUE(Segments[Segment]), \"Strong and Consistent\", \"#34D399\", \"Strong but Inconsistent\", \"#FBBF24\", \"Consistently Underperforming\", \"#F59E0B\", \"Weak and Inconsistent\", \"#F87171\")",
+            "lineageTag": "df80b2c1-fafb-5d14-8a8b-aad5b775865d"
+          },
+          {
+            "name": "Bank Approval Rank",
+            "description": "Bank filters cleared for ranking peers. The date filter stays in force.",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR a = [Average Bank Approval]",
+              "RETURN IF(HASONEVALUE(Dim_Bank[bank_id]) && NOT ISBLANK(a),",
+              "    RANKX(FILTER(ALL(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], a, DESC, SKIP))"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "56aa410e-f8bd-5caf-8eb8-4483bafac1f9"
+          },
+          {
+            "name": "Leaders",
+            "description": "03 Expanded panel / Leaders",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR who = SELECTEDVALUE(Dim_Bank[bank_id])",
+              "VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], DESC, Dim_Bank[bank_id], ASC)",
+              "RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Bank Approval])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "5bb93014-5b56-56c0-8023-ab5f4f6bb8e3"
+          },
+          {
+            "name": "Laggards",
+            "description": "03 Expanded panel / Laggards",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR who = SELECTEDVALUE(Dim_Bank[bank_id])",
+              "VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], ASC, Dim_Bank[bank_id], ASC)",
+              "RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Bank Approval])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "5e8a37b7-4834-5513-bd7f-4ded901651b4"
+          },
+          {
+            "name": "Most Stable",
+            "description": "03 Expanded panel / Most Stable",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR who = SELECTEDVALUE(Dim_Bank[bank_id])",
+              "VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Approval Volatility])), [Approval Volatility], ASC, Dim_Bank[bank_id], ASC)",
+              "RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Approval Volatility])"
+            ],
+            "formatString": "0.00\" pp\"",
+            "lineageTag": "5a43f056-109a-5ba4-869b-30a411ea95b3"
+          },
+          {
+            "name": "High BD",
+            "description": "03 Expanded panel / High BD",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR who = SELECTEDVALUE(Dim_Bank[bank_id])",
+              "VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Business Decline Rate])), [Average Business Decline Rate], DESC, Dim_Bank[bank_id], ASC)",
+              "RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Business Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "1859a019-492a-5ae2-8231-068523b72a93"
+          },
+          {
+            "name": "High TD",
+            "description": "03 Expanded panel / High TD",
+            "displayFolder": "03 Expanded panel",
+            "expression": [
+              "VAR who = SELECTEDVALUE(Dim_Bank[bank_id])",
+              "VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Technical Decline Rate])), [Average Technical Decline Rate], DESC, Dim_Bank[bank_id], ASC)",
+              "RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Technical Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "277cc082-b9bf-554c-a399-74c213fce8d8"
+          },
+          {
+            "name": "Previous Month Approval",
+            "description": "Exact prior calendar month, including just outside the visible window. Blank if no current or preceding observation.",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR currentDate = SELECTEDVALUE(Dim_Date[month_start])",
+              "RETURN IF(NOT ISBLANK(currentDate) && NOT ISBLANK([Average Approval Rate]),",
+              "    CALCULATE([Average Approval Rate], REMOVEFILTERS(Dim_Date), Dim_Date[date] = EDATE(currentDate,-1)))"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "31781a94-e4a2-58d6-88ed-624ce20d82df"
+          },
+          {
+            "name": "MoM Approval Change in pp",
+            "description": "Single month only. Calendar adjacency is required.",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR priorRate = [Previous Month Approval]",
+              "RETURN IF(NOT ISBLANK(priorRate), 100 * ([Average Approval Rate] - priorRate))"
+            ],
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "6afc3610-9cd3-58b4-ac76-f323ef8250e8"
+          },
+          {
+            "name": "Matched-Bank Approval Change",
+            "description": "Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))",
+              "RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, AVERAGEX(matched,[MoM Approval Change in pp]))"
+            ],
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "bbb16559-d044-5dbd-a35e-22b30ab004ad"
+          },
+          {
+            "name": "Up in Month",
+            "description": "Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))",
+              "RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, COUNTROWS(FILTER(matched, [MoM Approval Change in pp] > 0)) + 0)"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "d0badd43-5369-5d57-9d60-6235bd4fcf22"
+          },
+          {
+            "name": "Down in Month",
+            "description": "Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))",
+              "RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, COUNTROWS(FILTER(matched, [MoM Approval Change in pp] < 0)) + 0)"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "4b48e470-ae17-5596-bcab-8ba176222248"
+          },
+          {
+            "name": "Matched Banks",
+            "description": "Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))",
+              "RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, COUNTROWS(matched))"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "18825ac6-f6fa-59d8-ac50-6f0bf5c84371"
+          },
+          {
+            "name": "Latest Pair Date",
+            "description": "Latest selected end date with an actual adjacent pair. Prior endpoint can precede the visible period.",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR datesWithPairs = FILTER(VALUES(Dim_Date[month_start]), NOT ISBLANK([Matched-Bank Approval Change]))",
+              "RETURN MAXX(datesWithPairs, Dim_Date[month_start])"
+            ],
+            "formatString": "mmm yyyy",
+            "lineageTag": "9f81e41c-efaa-586e-a128-77cc921a7c69"
+          },
+          {
+            "name": "Latest Valid MoM",
+            "description": "04 Calendar movement / Latest Valid MoM",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR lastPair = [Latest Pair Date]",
+              "RETURN IF(NOT ISBLANK(lastPair), CALCULATE([Matched-Bank Approval Change], Dim_Date[month_start] = lastPair))"
+            ],
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "4ccd9ead-0009-5249-bbad-e9d542ffb6ad"
+          },
+          {
+            "name": "Banks Recording an Increase",
+            "description": "04 Calendar movement / Banks Recording an Increase",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR lastPair = [Latest Pair Date]",
+              "RETURN IF(NOT ISBLANK(lastPair), CALCULATE([Up in Month], Dim_Date[month_start] = lastPair))"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "c46da9ac-643a-5d1f-8c65-84e731209134"
+          },
+          {
+            "name": "Banks Recording a Decrease",
+            "description": "04 Calendar movement / Banks Recording a Decrease",
+            "displayFolder": "04 Calendar movement",
+            "expression": [
+              "VAR lastPair = [Latest Pair Date]",
+              "RETURN IF(NOT ISBLANK(lastPair), CALCULATE([Down in Month], Dim_Date[month_start] = lastPair))"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "33bf2b73-926e-5a0d-94bf-b1cc334e1250"
+          },
+          {
+            "name": "Pair Caption",
+            "description": "04 Calendar movement / Pair Caption",
+            "displayFolder": "04 Calendar movement",
+            "expression": "IF(ISBLANK([Latest Pair Date]), \"No adjacent pair\", \"Matched change  /  \" & FORMAT([Latest Pair Date], \"MMM yyyy\"))",
+            "lineageTag": "fa6ce429-7367-5368-8704-c99e9dc6fa50"
+          },
+          {
+            "name": "Movement Colour",
+            "description": "04 Calendar movement / Movement Colour",
+            "displayFolder": "04 Calendar movement",
+            "expression": "IF([MoM Approval Change in pp] >= 0, \"#34D399\", \"#FB7185\")",
+            "lineageTag": "2be2e1e0-1cca-585a-b4bf-314b49b011d6"
+          },
+          {
+            "name": "Latest Colour",
+            "description": "04 Calendar movement / Latest Colour",
+            "displayFolder": "04 Calendar movement",
+            "expression": "IF([Latest Valid MoM] >= 0, \"#34D399\", \"#FB7185\")",
+            "lineageTag": "58cec78a-a65c-5d81-9911-448c8da64113"
+          },
+          {
+            "name": "All Reporting Change",
+            "description": "04 Calendar movement / All Reporting Change",
+            "displayFolder": "04 Calendar movement",
+            "expression": "CALCULATE([MoM Approval Change in pp], REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort))",
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "45202d69-ce3d-571a-b3fb-fe7a70dd5020"
+          },
+          {
+            "name": "All Matched Change",
+            "description": "04 Calendar movement / All Matched Change",
+            "displayFolder": "04 Calendar movement",
+            "expression": "CALCULATE([Matched-Bank Approval Change], REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort))",
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "55085f83-7e48-575a-bc46-d69b63ee504b"
+          },
+          {
+            "name": "April All",
+            "description": "05 Historical investigation / April All",
+            "displayFolder": "05 Historical investigation",
+            "expression": "CALCULATE([All Reporting Change], REMOVEFILTERS(Dim_Date), Dim_Date[date] = DATE(2025,4,1))",
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "048d3369-0283-5d1e-a38f-208daee130fa"
+          },
+          {
+            "name": "April Matched",
+            "description": "05 Historical investigation / April Matched",
+            "displayFolder": "05 Historical investigation",
+            "expression": "CALCULATE([All Matched Change], REMOVEFILTERS(Dim_Date), Dim_Date[date] = DATE(2025,4,1))",
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "7a513992-2d6e-5875-a33d-590079523419"
+          },
+          {
+            "name": "April Original",
+            "description": "Locked release comparison, immune to bank, population and period slicers.",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "CALCULATE([Average Approval Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),",
+              "    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,4,1), Cohort[Population] = \"Original 39\")"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "cd7f3e1a-84d3-52de-a0de-82fda5bea4ef"
+          },
+          {
+            "name": "May Original",
+            "description": "Locked release comparison, immune to bank, population and period slicers.",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "CALCULATE([Average Approval Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),",
+              "    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = \"Original 39\")"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "lineageTag": "455c1132-6a55-5923-badb-b78bcb48b06d"
+          },
+          {
+            "name": "May Original Change",
+            "description": "Locked release comparison, immune to bank, population and period slicers.",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "CALCULATE([Matched-Bank Approval Change], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),",
+              "    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = \"Original 39\")"
+            ],
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "5c7ea06b-8c9c-5fda-b095-5e727ff0f568"
+          },
+          {
+            "name": "May Increases",
+            "description": "Locked release comparison, immune to bank, population and period slicers.",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "CALCULATE([Up in Month], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),",
+              "    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = \"Original 39\")"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "270df4b9-158b-56e7-8b06-862d62f79a64"
+          },
+          {
+            "name": "May Pairs",
+            "description": "Locked release comparison, immune to bank, population and period slicers.",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "CALCULATE([Matched Banks], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),",
+              "    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = \"Original 39\")"
+            ],
+            "formatString": "#,0",
+            "lineageTag": "dbfbaceb-c85a-5824-9779-51f48ec29466"
+          },
+          {
+            "name": "May Expanded Change",
+            "description": "Locked release comparison, immune to bank, population and period slicers.",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "CALCULATE([Matched-Bank Approval Change], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),",
+              "    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = \"Expanded 34\")"
+            ],
+            "formatString": "+0.000\" pp\";-0.000\" pp\";0.000\" pp\"",
+            "lineageTag": "0ac30548-ee98-544e-bceb-daf22ccc7303"
+          },
+          {
+            "name": "May BD Reduction",
+            "description": "05 Historical investigation / May BD Reduction",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "VAR aprilValue = CALCULATE([Average Business Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,4,1), Cohort[Population]=\"Original 39\")",
+              "VAR mayValue = CALCULATE([Average Business Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,5,1), Cohort[Population]=\"Original 39\")",
+              "RETURN IF(NOT ISBLANK(aprilValue) && NOT ISBLANK(mayValue),100*(aprilValue-mayValue))"
+            ],
+            "formatString": "0.00\" pp\"",
+            "lineageTag": "ce828a53-a5e6-5e76-be18-88d63e0fc935"
+          },
+          {
+            "name": "May TD Reduction",
+            "description": "05 Historical investigation / May TD Reduction",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "VAR aprilValue = CALCULATE([Average Technical Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,4,1), Cohort[Population]=\"Original 39\")",
+              "VAR mayValue = CALCULATE([Average Technical Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,5,1), Cohort[Population]=\"Original 39\")",
+              "RETURN IF(NOT ISBLANK(aprilValue) && NOT ISBLANK(mayValue),100*(aprilValue-mayValue))"
+            ],
+            "formatString": "0.00\" pp\"",
+            "lineageTag": "97863cee-b715-5cf5-9779-dc221320777e"
+          },
+          {
+            "name": "May Evidence",
+            "description": "05 Historical investigation / May Evidence",
+            "displayFolder": "05 Historical investigation",
+            "expression": [
+              "\"Original   \" & FORMAT([April Original],\"0.00%\") & \"  →  \" & FORMAT([May Original],\"0.00%\")",
+              " & \"    |    \" & FORMAT([May Original Change],\"+0.00\") & \" pp    |    \" & [May Increases] & \"/\" & [May Pairs] & \" up\""
+            ],
+            "lineageTag": "ecbadc86-deae-51a3-a254-90c0297494e9"
+          },
+          {
+            "name": "May Composition",
+            "description": "05 Historical investigation / May Composition",
+            "displayFolder": "05 Historical investigation",
+            "expression": "\"BD down \" & FORMAT([May BD Reduction],\"0.00\") & \" pp    ·    TD down \" & FORMAT([May TD Reduction],\"0.00\") & \" pp    ·    Expanded \" & FORMAT([May Expanded Change],\"+0.00\") & \" pp\"",
+            "lineageTag": "07981b84-0d50-5023-9207-6c373c469219"
+          },
+          {
+            "name": "Bias Evidence",
+            "description": "05 Historical investigation / Bias Evidence",
+            "displayFolder": "05 Historical investigation",
+            "expression": "\"Apr 2025    List \" & FORMAT([April All],\"+0.000;-0.000\") & \" pp    /    Paired \" & FORMAT([April Matched],\"+0.000;-0.000\") & \" pp\"",
+            "lineageTag": "2494cc38-0019-54f9-be3c-be42f8805ccf"
+          },
+          {
+            "name": "Calendar Anchor",
+            "description": "Keeps the inventory calendar visible, including gaps, with no imputed performance.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(NOT ISBLANK(ym) && CONTAINS(ALL(QualityCoverage),QualityCoverage[filename_month],ym),",
+              "    IF(ISBLANK([Average Approval Rate]),\"No eligible data\",\"Observed\"))"
+            ],
+            "lineageTag": "dcb3c50b-7064-5c19-b220-c8a675919767"
+          },
+          {
+            "name": "Approval run 1",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2025-01\" && ym <= \"2025-05\", [Average Approval Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "60d2be25-9677-518f-8694-9e3101ba17b2"
+          },
+          {
+            "name": "Approval run 2",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2025-08\" && ym <= \"2025-12\", [Average Approval Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "79ff78c3-4a09-5d6b-bf9c-6072d51a5ea3"
+          },
+          {
+            "name": "Approval run 3",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-03\" && ym <= \"2026-03\", [Average Approval Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "0056ea7a-0a89-5218-8123-c4e2b66579c0"
+          },
+          {
+            "name": "Approval run 4",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-06\" && ym <= \"2026-06\", [Average Approval Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "415e7604-99be-5fda-964c-f75fbdfe9087"
+          },
+          {
+            "name": "Approval run 5",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-08\" && ym <= \"2026-10\", [Average Approval Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "e8b5b614-6e1b-581d-8a6f-fba9c0e77107"
+          },
+          {
+            "name": "BD run 1",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2025-01\" && ym <= \"2025-05\", [Average Business Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "f9ba4316-b54a-5782-a5ac-dcef628ec0e0"
+          },
+          {
+            "name": "BD run 2",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2025-08\" && ym <= \"2025-12\", [Average Business Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "7fa3cc1d-06ad-51d8-b66b-81177ef44e21"
+          },
+          {
+            "name": "BD run 3",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-03\" && ym <= \"2026-03\", [Average Business Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "8b3529c3-d83e-5c01-8470-617858c4bd8a"
+          },
+          {
+            "name": "BD run 4",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-06\" && ym <= \"2026-06\", [Average Business Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "d9d6795a-0880-5586-89cb-f9fd286550f9"
+          },
+          {
+            "name": "BD run 5",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-08\" && ym <= \"2026-10\", [Average Business Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "31137ba9-aa01-50b3-a109-52f6be2f39ed"
+          },
+          {
+            "name": "TD run 1",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2025-01\" && ym <= \"2025-05\", [Average Technical Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "b7803c21-a54b-50c0-9f21-c633be0bf4cd"
+          },
+          {
+            "name": "TD run 2",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2025-08\" && ym <= \"2025-12\", [Average Technical Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "37f45032-306b-5637-a5d8-36045143d127"
+          },
+          {
+            "name": "TD run 3",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-03\" && ym <= \"2026-03\", [Average Technical Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "b50cafe8-9f00-5bd7-911a-78c9ca24d880"
+          },
+          {
+            "name": "TD run 4",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-06\" && ym <= \"2026-06\", [Average Technical Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "985dfdca-754a-5941-b071-3cc4415e89f7"
+          },
+          {
+            "name": "TD run 5",
+            "description": "One verified calendar run per line series. Endpoint markers keep isolated months visible.",
+            "displayFolder": "06 Calendar display",
+            "expression": [
+              "VAR ym = SELECTEDVALUE(Dim_Date[year_month])",
+              "RETURN IF(ym >= \"2026-08\" && ym <= \"2026-10\", [Average Technical Decline Rate])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "isHidden": true,
+            "lineageTag": "16e5b506-4211-5f4f-87ca-281d1b445e2b"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Radar Measures",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [Anchor=text], {{\"Local\"}})",
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

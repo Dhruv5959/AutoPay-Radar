@@ -83,7 +83,7 @@ def compare(left: pd.DataFrame, right: pd.DataFrame, keys: list) -> dict:
     return dict(rows=len(left), fields=len(left.columns) + len(keys), max_error=worst, passed=True)
 
 
-def validate(master: pd.DataFrame, results: dict) -> dict:
+def validate(master: pd.DataFrame, results: dict, *, expanded=False) -> dict:
     """Compute expected values without reading any SQL aggregates."""
     summary = {}
 
@@ -96,13 +96,19 @@ def validate(master: pd.DataFrame, results: dict) -> dict:
     m = master.copy()
     m[MONTH] = pd.to_datetime(m[MONTH])
     e = m[m.validation_status.eq("validated")].copy()
-    check(not e.duplicated(KEY).any() and len(e) == 229, "Duplicate or missing eligible rows")
+    check(not e.duplicated(KEY).any() and set(e.record_id) == set(m.loc[m.is_rate_eligible, "record_id"]),
+          "Duplicate or missing eligible rows")
+    if not expanded:
+        check(len(e) == 229, "Historical eligible rows changed")
     check(
         not m.validation_status.eq("excluded").any() and m.record_id.is_unique, "Active ID failure"
     )
     n = e.groupby(BANK)[MONTH].nunique()
-    panel = e[e[BANK].isin(n[n == 5].index)]
-    check(len(panel) == 195 and set(panel.record_id) == set(m[m[FLAG]].record_id), "Panel mismatch")
+    panel = e[e[BANK].isin(n[n == e[MONTH].nunique()].index)]
+    check(set(panel.record_id) == set(m[m[FLAG]].record_id), "Panel mismatch")
+    original = e[e[MONTH].between("2025-01-01", "2025-05-01")]
+    historical = original[original.groupby(BANK)[MONTH].transform("nunique").eq(5)]
+    check(len(historical) == 195, "Historical panel mismatch")
     all_months = e.groupby(MONTH)
     fixed = panel.groupby(MONTH)
     verify(
@@ -163,6 +169,8 @@ def validate(master: pd.DataFrame, results: dict) -> dict:
     periods["prior_date"] = periods[MONTH].shift()
     periods["next_date"] = periods[MONTH].shift(-1)
     periods["has_prior_month"] = periods[MONTH].eq(periods.prior_date + pd.offsets.MonthBegin())
+    periods["prior_date"] = periods.prior_date.where(periods.has_prior_month)
+    periods["next_date"] = periods.next_date.where(periods.next_date.eq(periods[MONTH] + pd.offsets.MonthBegin()))
     verify("Q06", periods, [MONTH])
     kpi = all_months.agg(
         banks=(BANK, "size"),
@@ -198,7 +206,7 @@ def validate(master: pd.DataFrame, results: dict) -> dict:
     matched, runs, rolling = windows(e)
     verify("Q10", matched, KEY)
     verify("Q11", runs, KEY)
-    may = matched[matched[FLAG] & matched[MONTH].eq("2025-05-01")]
+    may = matched[matched.bank_id.isin(historical.bank_id) & matched[MONTH].eq("2025-05-01")]
     delta = may.approval_pp
     verify(
         "Q12",
@@ -225,8 +233,14 @@ def validate(master: pd.DataFrame, results: dict) -> dict:
     dist = delta.round(2).value_counts().rename_axis("change_pp").reset_index(name="banks")
     dist["pair_share"] = dist.banks / len(delta)
     verify("Q13", dist, ["change_pp"])
-    check(e[MONTH].max() == pd.Timestamp("2025-05-01"), "Reassess follow-up evidence")
-    verify("Q14", pd.DataFrame([dict(follow_up=None, matched_banks=0, above_april=None)]))
+    if expanded:
+        later = e[e[MONTH].gt("2025-05-01") & e.bank_id.isin(may.bank_id)].copy()
+        later["above"] = later.approval_rate.gt(later.bank_id.map(may.set_index(BANK).prior_approval))
+        follow = later.groupby(MONTH).agg(matched_banks=(BANK, "size"), above_april=("above", "sum"))
+        verify("Q14", follow.rename_axis("follow_up").reset_index(), ["follow_up"])
+    else:
+        check(e[MONTH].max() == pd.Timestamp("2025-05-01"), "Reassess follow-up evidence")
+        verify("Q14", pd.DataFrame([dict(follow_up=None, matched_banks=0, above_april=None)]))
     stats = (
         panel.groupby([BANK, "bank_name"])
         .agg(
@@ -261,7 +275,7 @@ def validate(master: pd.DataFrame, results: dict) -> dict:
             td_share=("td_share", "mean"),
         )
     )
-    mix["td_mix_change_pp"] = mix.td_share.diff() * 100
+    mix["td_mix_change_pp"] = mix.td_share.diff().where(periods.set_index(MONTH).has_prior_month) * 100
     verify("Q18", mix.reset_index(), [MONTH])
     corr = pd.DataFrame({"banks": fixed.size()})
     for field in ["bd", "td"]:
@@ -287,6 +301,8 @@ def validate(master: pd.DataFrame, results: dict) -> dict:
         current_matched=("approval_rate", "mean"),
         matched_pp=("approval_pp", "mean"),
     )
+    # Reindex to the full calendar before any group-level shift.
+    cohort = cohort.reindex(pd.date_range(cohort.index.min(), cohort.index.max(), freq="MS"))
     movement["balanced_pp"] = cohort.cohort_mean.diff() * 100
     movement["exits"] = cohort.banks.shift() - movement.matched_banks
     movement["entries"] = cohort.banks - movement.matched_banks

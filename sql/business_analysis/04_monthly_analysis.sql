@@ -1,6 +1,6 @@
 -- Q10 | Which matched banks changed most from the preceding month?
 -- Stakeholder | Portfolio operations
--- Input | v_rate_eligible
+-- Input | v_rate_eligible_05d
 -- Eligibility | Pairs exactly one calendar month apart
 -- Method | Self join by bank and adjacent dates. Rank changes to ten pp decimals, positive and negative separately.
 -- Limit | Relative changes use the previous rate and are undefined at zero.
@@ -10,8 +10,8 @@ WITH pairs AS (
            b.bd_rate, a.td_rate AS prior_td, b.td_rate, b.in_balanced_cohort,
            ROUND(100 * (b.approval_rate - a.approval_rate), 10) AS approval_pp,
            100 * (b.bd_rate - a.bd_rate) AS bd_pp, 100 * (b.td_rate - a.td_rate) AS td_pp
-    FROM v_rate_eligible AS a
-    JOIN v_rate_eligible AS b ON a.bank_id = b.bank_id
+    FROM v_rate_eligible_05d AS a
+    JOIN v_rate_eligible_05d AS b ON a.bank_id = b.bank_id
       AND b.reporting_month = DATE_ADD(a.reporting_month, INTERVAL 1 MONTH)
 )
 SELECT pairs.*, COUNT(*) OVER (PARTITION BY reporting_month) AS matched_banks,
@@ -26,7 +26,7 @@ FROM pairs ORDER BY reporting_month, approval_pp DESC, bank_id;
 
 -- Q11 | Which banks moved in one direction twice in succession?
 -- Stakeholder | Monitoring
--- Input | v_rate_eligible
+-- Input | v_rate_eligible_05d
 -- Eligibility | Three consecutive eligible observations
 -- Method | Compare strict approval changes across both adjacent intervals.
 -- Limit | Overlapping windows are dependent and do not predict future rates.
@@ -34,7 +34,7 @@ WITH history AS (
     SELECT bank_id, bank_name, reporting_month, approval_rate,
            LAG(reporting_month, 2) OVER w AS first_month,
            LAG(approval_rate, 2) OVER w AS first_rate, LAG(approval_rate) OVER w AS middle_rate
-    FROM v_rate_eligible WINDOW w AS (PARTITION BY bank_id ORDER BY reporting_month)
+    FROM v_rate_eligible_05d WINDOW w AS (PARTITION BY bank_id ORDER BY reporting_month)
 )
 SELECT history.*, CASE WHEN first_rate < middle_rate AND middle_rate < approval_rate THEN 'up'
                        WHEN first_rate > middle_rate AND middle_rate > approval_rate THEN 'down'

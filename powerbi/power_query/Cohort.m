@@ -1,0 +1,1 @@
+#table(type table [Population=text], {{"All eligible"}, {"Expanded 34"}, {"Original 39"}})

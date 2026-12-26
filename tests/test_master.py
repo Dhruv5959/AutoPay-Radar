@@ -4,7 +4,7 @@ import hashlib
 import pandas as pd
 import pytest
 
-from src.config import ROOT
+from src.config import BASELINE as ROOT
 from src.facts import FACT_SCHEMA
 from src.master import STEM, prepare, read_release
 from src.master_checks import reconcile_exports

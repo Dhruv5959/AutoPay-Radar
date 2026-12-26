@@ -1,0 +1,1 @@
+#table(type table [Segment=text], {{"Strong and Consistent"}, {"Strong but Inconsistent"}, {"Consistently Underperforming"}, {"Weak and Inconsistent"}})

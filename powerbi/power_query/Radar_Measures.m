@@ -1,0 +1,1 @@
+#table(type table [Anchor=text], {{"Local"}})

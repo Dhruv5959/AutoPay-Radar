@@ -19,7 +19,7 @@ from .mysql_audit import check, compare_rows, may_review, read_master
 from .mysql_local import SCHEMA, connect
 
 SQL = ROOT / "sql"
-REPORTS = ROOT / "reports"
+REPORTS = ROOT / "reports/replay_05a"
 DERIVED = {
     "bank_name",
     "reporting_year",
@@ -63,25 +63,27 @@ def sql_value(value):
     return value.item() if hasattr(value, "item") else value
 
 
-def insert_rows(cursor, name: str, frame: pd.DataFrame) -> None:
+def insert_rows(cursor, name: str, frame: pd.DataFrame, *, stage1=False) -> None:
     """Bound parameters preserve nulls and raw text without enabling local file import."""
     (command,) = [
         sql for sql in statements("import_rows.sql") if sql.startswith(f"INSERT INTO {name} ")
     ]
     check(set(re.findall(r"%\((\w+)\)s", command)) == set(frame), f"Unexpected {name} fields")
+    if stage1:
+        command = command.replace("INSERT INTO " + name + " ", "INSERT INTO " + name + "_05d ", 1)
     values = [{key: sql_value(v) for key, v in row.items()} for row in frame.to_dict("records")]
     for offset in range(0, len(values), 200):
         cursor.executemany(command, values[offset : offset + 200])
 
 
-def populate(cursor, frame: pd.DataFrame) -> None:
+def populate(cursor, frame: pd.DataFrame, *, stage1=False) -> None:
     """Use only the reconciled master as the source of facts and both dimensions."""
     banks = frame[["bank_id", "bank_name"]].drop_duplicates()
     months = pd.DataFrame({"month_code": sorted(frame.filename_month.unique())})
     months["month_start"] = pd.to_datetime(months.month_code, format="%Y-%m").dt.date
-    insert_rows(cursor, "dim_bank", banks)
-    insert_rows(cursor, "dim_date", months)
-    insert_rows(cursor, "fact_execution", frame.drop(columns=list(DERIVED)))
+    insert_rows(cursor, "dim_bank", banks, stage1=stage1)
+    insert_rows(cursor, "dim_date", months, stage1=stage1)
+    insert_rows(cursor, "fact_execution", frame.drop(columns=list(DERIVED)), stage1=stage1)
 
 
 def query(cursor, sql: str) -> pd.DataFrame:
@@ -230,7 +232,7 @@ def main() -> None:
     with db:
         report, pairs, coverage = run(db, frame, args.validate_only)
     report["baseline"] = baseline
-    REPORTS.mkdir(exist_ok=True)
+    REPORTS.mkdir(exist_ok=True, parents=True)
     pairs.to_csv(REPORTS / "mysql_may_2025_pairs.csv", float_format="%.12g")
     coverage.to_csv(REPORTS / "mysql_monthly_coverage.csv", index=False)
     (REPORTS / "mysql_reconciliation.json").write_text(

@@ -10,20 +10,22 @@ import pytest
 
 from src.analytical_validation import compare, ratio, validate, windows
 from src.business_analysis import (
-    BI,
-    FIGURES,
     KEY,
     MONTH,
-    OUTPUT,
     RATES,
-    REPORTS,
     catalog,
     reporting_tables,
     snapshot,
 )
 from src.mysql_audit import BASE
 from src.mysql_local import TOKEN, running
-from src.run_eda import BOOK
+from src.config import BASELINE
+
+REPORTS = BASELINE / "reports"
+OUTPUT = REPORTS / "analytical_outputs"
+BI = OUTPUT / "powerbi"
+FIGURES = REPORTS / "figures/05b"
+BOOK = BASELINE / "notebooks/05b_exploratory_analysis.ipynb"
 
 
 @pytest.fixture(scope="module")

@@ -13,7 +13,7 @@ import numpy as np
 import openpyxl
 import pandas as pd
 
-from .config import PERIODS, RATES, ROOT
+from .config import PERIODS, RATES, BASELINE as ROOT
 from .facts import FACT_SCHEMA
 from .master import DEFINITIONS, STEM
 

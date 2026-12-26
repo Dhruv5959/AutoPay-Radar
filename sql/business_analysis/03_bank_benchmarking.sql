@@ -1,6 +1,6 @@
 -- Q09 | Who leads or trails approval and has high declines each month?
 -- Stakeholder | Bank benchmarking
--- Input | v_rate_eligible
+-- Input | v_rate_eligible_05d
 -- Eligibility | All eligible banks within each month
 -- Method | Rank approval both ways and declines descending. Compare with peers excluding self and inclusive cohort mean.
 -- Limit | Ranks preserve ties. One observation per ranked bank. Peer sets vary.
@@ -9,7 +9,7 @@ WITH metrics AS (
            COUNT(*) OVER w AS banks,
            (SUM(approval_rate) OVER w - approval_rate) / NULLIF(COUNT(*) OVER w - 1, 0) AS peer_mean,
            AVG(IF(in_balanced_cohort, approval_rate, NULL)) OVER w AS balanced_mean
-    FROM v_rate_eligible
+    FROM v_rate_eligible_05d
     WINDOW w AS (PARTITION BY reporting_month)
 )
 SELECT metrics.*,

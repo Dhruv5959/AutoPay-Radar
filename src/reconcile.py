@@ -44,8 +44,6 @@ def reconcile(frame):
         a, t = oct_data.approval_rate, oct_data.td_rate
         if oct_data.volume_eligible.all():
             approval = verified_weighted_approval(oct_data)
-        elif oct_data.volume_unit.eq("unknown").all():
-            approval = weighted(a.to_numpy(), oct_data.total_volume.to_numpy())
         else:
             approval = np.nan
         values = dict(mean_approval=a.mean(), median_approval=a.median(), mean_td=t.mean(),

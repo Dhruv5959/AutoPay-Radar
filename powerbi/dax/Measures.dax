@@ -1,0 +1,458 @@
+DEFINE
+// File-month inventory only. Independent of bank, reporting date and disposition.
+MEASURE 'Radar Measures'[Total Active Records] =
+SUM(QualityCoverage[active_rows])
+
+// File-month inventory only. Independent of bank, reporting date and disposition.
+MEASURE 'Radar Measures'[Eligible Records] =
+SUM(QualityCoverage[rate_eligible_rows])
+
+// File-month inventory only. Independent of bank, reporting date and disposition.
+MEASURE 'Radar Measures'[Provisional Records] =
+SUM(QualityCoverage[provisional_rows])
+
+// File-month inventory only. Independent of bank, reporting date and disposition.
+MEASURE 'Radar Measures'[Quarantined Records] =
+SUM(QualityCoverage[quarantined_rows])
+
+// File-month inventory only. Independent of bank, reporting date and disposition.
+MEASURE 'Radar Measures'[Volume Eligible] =
+SUM(QualityCoverage[volume_eligible_rows])
+
+// File-month inventory only. Independent of bank, reporting date and disposition.
+MEASURE 'Radar Measures'[Unresolved Rows] =
+SUM(QualityCoverage[unresolved_rows])
+
+// Ratio of sums. All active records in the file selection remain in the denominator.
+MEASURE 'Radar Measures'[Analytical Coverage %] =
+DIVIDE([Eligible Records], [Total Active Records])
+
+// 01 Inventory / Held Records
+MEASURE 'Radar Measures'[Held Records] =
+[Provisional Records] + [Quarantined Records]
+
+// 01 Inventory / Status Rows
+MEASURE 'Radar Measures'[Status Rows] =
+SUM(QualityCounts[records])
+
+// Release-wide occurrences. Overlapping issues cannot be summed to count unique observations.
+MEASURE 'Radar Measures'[Issue Occurrences] =
+SUM(QualityIssues[affected_rows])
+
+// 01 Inventory / Confirmed Months
+MEASURE 'Radar Measures'[Confirmed Months] =
+CALCULATE(COUNTROWS(QualityCoverage), QualityCoverage[source_state] = "Confirmed") + 0
+
+// 01 Inventory / File Months
+MEASURE 'Radar Measures'[File Months] =
+COUNTROWS(QualityCoverage)
+
+// File month is applied to the calendar only for this availability lookup. ? unresolved, dot eligible, dash missing or held.
+MEASURE 'Radar Measures'[Month Availability] =
+VAR fileKey = SELECTEDVALUE(QualityCoverage[filename_month])
+VAR n = CALCULATE(COUNTROWS(Fact_Execution), TREATAS({fileKey}, Dim_Date[year_month]))
+RETURN IF(HASONEVALUE(Dim_Bank[bank_name]) && NOT ISBLANK(fileKey),
+    SWITCH(TRUE(), [Unresolved Rows] > 0, "?", n > 0, "●", "–"))
+
+// 01 Inventory / Availability Colour
+MEASURE 'Radar Measures'[Availability Colour] =
+SWITCH([Month Availability], "●", "#2DD4BF", "?", "#F59E0B", "#64748B")
+
+// 01 Inventory / Coverage Colour
+MEASURE 'Radar Measures'[Coverage Colour] =
+IF([Analytical Coverage %] > 0, "#2DD4BF", "#F87171")
+
+// 02 Performance / Population Label
+MEASURE 'Radar Measures'[Population Label] =
+IF(ISFILTERED(Cohort[Population]), SELECTEDVALUE(Cohort[Population], "Choose one cohort"), "All eligible")
+
+// Arithmetic mean per eligible bank-month, scoped by reporting period, bank and population. No volume weights.
+MEASURE 'Radar Measures'[Average Approval Rate] =
+SWITCH([Population Label],
+    "Expanded 34", CALCULATE(AVERAGE(Fact_Execution[approval_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Original 39", CALCULATE(AVERAGE(Fact_Execution[approval_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", AVERAGE(Fact_Execution[approval_rate]))
+
+// Arithmetic mean per eligible bank-month, scoped by reporting period, bank and population. No volume weights.
+MEASURE 'Radar Measures'[Average Business Decline Rate] =
+SWITCH([Population Label],
+    "Expanded 34", CALCULATE(AVERAGE(Fact_Execution[bd_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Original 39", CALCULATE(AVERAGE(Fact_Execution[bd_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", AVERAGE(Fact_Execution[bd_rate]))
+
+// Arithmetic mean per eligible bank-month, scoped by reporting period, bank and population. No volume weights.
+MEASURE 'Radar Measures'[Average Technical Decline Rate] =
+SWITCH([Population Label],
+    "Expanded 34", CALCULATE(AVERAGE(Fact_Execution[td_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Original 39", CALCULATE(AVERAGE(Fact_Execution[td_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", AVERAGE(Fact_Execution[td_rate]))
+
+// 02 Performance / Eligible Banks
+MEASURE 'Radar Measures'[Eligible Banks] =
+SWITCH([Population Label],
+    "Expanded 34", CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Original 39", CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", DISTINCTCOUNT(Fact_Execution[bank_id]))
+
+// 02 Performance / Eligible Months
+MEASURE 'Radar Measures'[Eligible Months] =
+SWITCH([Population Label],
+    "Expanded 34", CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Original 39", CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", DISTINCTCOUNT(Fact_Execution[reporting_month]))
+
+// 02 Performance / Latest Observed
+MEASURE 'Radar Measures'[Latest Observed] =
+SWITCH([Population Label],
+    "Expanded 34", CALCULATE(MAX(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Original 39", CALCULATE(MAX(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", MAX(Fact_Execution[reporting_month]))
+
+// 02 Performance / Period Caption
+MEASURE 'Radar Measures'[Period Caption] =
+VAR n = [Eligible Months]
+RETURN IF(ISBLANK(n), "No eligible observations", FORMAT(n,"0") & " observed  /  to " & FORMAT([Latest Observed],"MMM yyyy"))
+
+// 02 Performance / Trend Title
+MEASURE 'Radar Measures'[Trend Title] =
+"Monthly performance  /  " & [Population Label] & "  ·  " & [Period Caption]
+
+// 02 Performance / Period Approval
+MEASURE 'Radar Measures'[Period Approval] =
+IF(NOT ISBLANK([Average Approval Rate]),[Average Approval Rate])
+
+// 02 Performance / Top Approval
+MEASURE 'Radar Measures'[Top Approval] =
+VAR who = SELECTEDVALUE(Dim_Bank[bank_id])
+VAR leaders = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Approval Rate])), [Average Approval Rate], DESC, Dim_Bank[bank_id], ASC)
+RETURN IF(CONTAINS(leaders, Dim_Bank[bank_id], who), [Average Approval Rate])
+
+// 02 Performance / Top Months
+MEASURE 'Radar Measures'[Top Months] =
+IF(NOT ISBLANK([Top Approval]), [Eligible Months])
+
+// Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.
+MEASURE 'Radar Measures'[Average Bank Approval] =
+CALCULATE(AVERAGE(Fact_Execution[approval_rate]), Fact_Execution[in_balanced_cohort] = 1)
+
+// Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.
+MEASURE 'Radar Measures'[Panel BD] =
+CALCULATE(AVERAGE(Fact_Execution[bd_rate]), Fact_Execution[in_balanced_cohort] = 1)
+
+// Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.
+MEASURE 'Radar Measures'[Panel TD] =
+CALCULATE(AVERAGE(Fact_Execution[td_rate]), Fact_Execution[in_balanced_cohort] = 1)
+
+// Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.
+MEASURE 'Radar Measures'[Panel Months] =
+CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), Fact_Execution[in_balanced_cohort] = 1)
+
+// Fixed expanded cohort membership, selected reporting dates. Independent of the Overview cohort switch.
+MEASURE 'Radar Measures'[Balanced Banks] =
+CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), Fact_Execution[in_balanced_cohort] = 1)
+
+// Population SD in points for a single expanded bank. Requires two or more observed dates.
+MEASURE 'Radar Measures'[Approval Volatility] =
+IF(HASONEVALUE(Dim_Bank[bank_id]) && [Panel Months] >= 2,
+    100 * CALCULATE(STDEVX.P(Fact_Execution, Fact_Execution[approval_rate]), Fact_Execution[in_balanced_cohort] = 1))
+
+// Equally weighted mean of expanded bank statistics. Removes the bank selection and preserves date context.
+MEASURE 'Radar Measures'[Peer Approval Benchmark] =
+CALCULATE(AVERAGEX(VALUES(Dim_Bank[bank_id]), [Average Bank Approval]), REMOVEFILTERS(Dim_Bank))
+
+// Equally weighted mean of expanded bank statistics. Removes the bank selection and preserves date context.
+MEASURE 'Radar Measures'[Peer Volatility Benchmark] =
+CALCULATE(AVERAGEX(VALUES(Dim_Bank[bank_id]), [Approval Volatility]), REMOVEFILTERS(Dim_Bank))
+
+// Inclusive expanded mean reference, distinct from the leave-one-out SQL peer gap.
+MEASURE 'Radar Measures'[Performance Gap] =
+IF(NOT ISBLANK([Average Bank Approval]), 100 * ([Average Bank Approval] - [Peer Approval Benchmark]))
+
+// Descriptive mean thresholds. Equality counts as strong or steady. No rating for a single month.
+MEASURE 'Radar Measures'[Performance Quadrant] =
+VAR a = [Average Bank Approval]
+VAR v = [Approval Volatility]
+VAR strong = a >= [Peer Approval Benchmark]
+VAR steady = v <= [Peer Volatility Benchmark]
+RETURN IF(NOT ISBLANK(a) && NOT ISBLANK(v),
+    SWITCH(TRUE(), strong && steady, "Strong and Consistent",
+        strong, "Strong but Inconsistent", steady, "Consistently Underperforming", "Weak and Inconsistent"))
+
+// 03 Expanded panel / Quadrant Colour
+MEASURE 'Radar Measures'[Quadrant Colour] =
+SWITCH([Performance Quadrant], "Strong and Consistent", "#34D399", "Strong but Inconsistent", "#FBBF24", "Consistently Underperforming", "#F59E0B", "Weak and Inconsistent", "#F87171", "#CBD5E1")
+
+// Count of selected expanded banks relative to the full peer reference. Priority means weak and inconsistent, an exploratory screen.
+MEASURE 'Radar Measures'[Strong and Consistent Banks] =
+VAR targetGroup = "Strong and Consistent"
+RETURN IF([Panel Months] >= 2 && NOT ISBLANK(targetGroup),
+    COUNTROWS(FILTER(VALUES(Dim_Bank[bank_id]), [Performance Quadrant] = targetGroup)) + 0)
+
+// Count of selected expanded banks relative to the full peer reference. Priority means weak and inconsistent, an exploratory screen.
+MEASURE 'Radar Measures'[Banks Under Investigation] =
+VAR targetGroup = "Weak and Inconsistent"
+RETURN IF([Panel Months] >= 2 && NOT ISBLANK(targetGroup),
+    COUNTROWS(FILTER(VALUES(Dim_Bank[bank_id]), [Performance Quadrant] = targetGroup)) + 0)
+
+// Count of selected expanded banks relative to the full peer reference. Priority means weak and inconsistent, an exploratory screen.
+MEASURE 'Radar Measures'[Segment Banks] =
+VAR targetGroup = SELECTEDVALUE(Segments[Segment])
+RETURN IF([Panel Months] >= 2 && NOT ISBLANK(targetGroup),
+    COUNTROWS(FILTER(VALUES(Dim_Bank[bank_id]), [Performance Quadrant] = targetGroup)) + 0)
+
+// 03 Expanded panel / Segment Colour
+MEASURE 'Radar Measures'[Segment Colour] =
+SWITCH(SELECTEDVALUE(Segments[Segment]), "Strong and Consistent", "#34D399", "Strong but Inconsistent", "#FBBF24", "Consistently Underperforming", "#F59E0B", "Weak and Inconsistent", "#F87171")
+
+// Bank filters cleared for ranking peers. The date filter stays in force.
+MEASURE 'Radar Measures'[Bank Approval Rank] =
+VAR a = [Average Bank Approval]
+RETURN IF(HASONEVALUE(Dim_Bank[bank_id]) && NOT ISBLANK(a),
+    RANKX(FILTER(ALL(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], a, DESC, SKIP))
+
+// 03 Expanded panel / Leaders
+MEASURE 'Radar Measures'[Leaders] =
+VAR who = SELECTEDVALUE(Dim_Bank[bank_id])
+VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], DESC, Dim_Bank[bank_id], ASC)
+RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Bank Approval])
+
+// 03 Expanded panel / Laggards
+MEASURE 'Radar Measures'[Laggards] =
+VAR who = SELECTEDVALUE(Dim_Bank[bank_id])
+VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], ASC, Dim_Bank[bank_id], ASC)
+RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Bank Approval])
+
+// 03 Expanded panel / Most Stable
+MEASURE 'Radar Measures'[Most Stable] =
+VAR who = SELECTEDVALUE(Dim_Bank[bank_id])
+VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Approval Volatility])), [Approval Volatility], ASC, Dim_Bank[bank_id], ASC)
+RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Approval Volatility])
+
+// 03 Expanded panel / High BD
+MEASURE 'Radar Measures'[High BD] =
+VAR who = SELECTEDVALUE(Dim_Bank[bank_id])
+VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Business Decline Rate])), [Average Business Decline Rate], DESC, Dim_Bank[bank_id], ASC)
+RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Business Decline Rate])
+
+// 03 Expanded panel / High TD
+MEASURE 'Radar Measures'[High TD] =
+VAR who = SELECTEDVALUE(Dim_Bank[bank_id])
+VAR shortlist = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Technical Decline Rate])), [Average Technical Decline Rate], DESC, Dim_Bank[bank_id], ASC)
+RETURN IF(CONTAINS(shortlist, Dim_Bank[bank_id], who), [Average Technical Decline Rate])
+
+// Exact prior calendar month, including just outside the visible window. Blank if no current or preceding observation.
+MEASURE 'Radar Measures'[Previous Month Approval] =
+VAR currentDate = SELECTEDVALUE(Dim_Date[month_start])
+RETURN IF(NOT ISBLANK(currentDate) && NOT ISBLANK([Average Approval Rate]),
+    CALCULATE([Average Approval Rate], REMOVEFILTERS(Dim_Date), Dim_Date[date] = EDATE(currentDate,-1)))
+
+// Single month only. Calendar adjacency is required.
+MEASURE 'Radar Measures'[MoM Approval Change in pp] =
+VAR priorRate = [Previous Month Approval]
+RETURN IF(NOT ISBLANK(priorRate), 100 * ([Average Approval Rate] - priorRate))
+
+// Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.
+MEASURE 'Radar Measures'[Matched-Bank Approval Change] =
+VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))
+RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, AVERAGEX(matched,[MoM Approval Change in pp]))
+
+// Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.
+MEASURE 'Radar Measures'[Up in Month] =
+VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))
+RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, COUNTROWS(FILTER(matched, [MoM Approval Change in pp] > 0)) + 0)
+
+// Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.
+MEASURE 'Radar Measures'[Down in Month] =
+VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))
+RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, COUNTROWS(FILTER(matched, [MoM Approval Change in pp] < 0)) + 0)
+
+// Only banks with observations at both exact calendar endpoints. Flat pairs count in neither direction.
+MEASURE 'Radar Measures'[Matched Banks] =
+VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))
+RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, COUNTROWS(matched))
+
+// Latest selected end date with an actual adjacent pair. Prior endpoint can precede the visible period.
+MEASURE 'Radar Measures'[Latest Pair Date] =
+VAR datesWithPairs = FILTER(VALUES(Dim_Date[month_start]), NOT ISBLANK([Matched-Bank Approval Change]))
+RETURN MAXX(datesWithPairs, Dim_Date[month_start])
+
+// 04 Calendar movement / Latest Valid MoM
+MEASURE 'Radar Measures'[Latest Valid MoM] =
+VAR lastPair = [Latest Pair Date]
+RETURN IF(NOT ISBLANK(lastPair), CALCULATE([Matched-Bank Approval Change], Dim_Date[month_start] = lastPair))
+
+// 04 Calendar movement / Banks Recording an Increase
+MEASURE 'Radar Measures'[Banks Recording an Increase] =
+VAR lastPair = [Latest Pair Date]
+RETURN IF(NOT ISBLANK(lastPair), CALCULATE([Up in Month], Dim_Date[month_start] = lastPair))
+
+// 04 Calendar movement / Banks Recording a Decrease
+MEASURE 'Radar Measures'[Banks Recording a Decrease] =
+VAR lastPair = [Latest Pair Date]
+RETURN IF(NOT ISBLANK(lastPair), CALCULATE([Down in Month], Dim_Date[month_start] = lastPair))
+
+// 04 Calendar movement / Pair Caption
+MEASURE 'Radar Measures'[Pair Caption] =
+IF(ISBLANK([Latest Pair Date]), "No adjacent pair", "Matched change  /  " & FORMAT([Latest Pair Date], "MMM yyyy"))
+
+// 04 Calendar movement / Movement Colour
+MEASURE 'Radar Measures'[Movement Colour] =
+IF([MoM Approval Change in pp] >= 0, "#34D399", "#FB7185")
+
+// 04 Calendar movement / Latest Colour
+MEASURE 'Radar Measures'[Latest Colour] =
+IF([Latest Valid MoM] >= 0, "#34D399", "#FB7185")
+
+// 04 Calendar movement / All Reporting Change
+MEASURE 'Radar Measures'[All Reporting Change] =
+CALCULATE([MoM Approval Change in pp], REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort))
+
+// 04 Calendar movement / All Matched Change
+MEASURE 'Radar Measures'[All Matched Change] =
+CALCULATE([Matched-Bank Approval Change], REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort))
+
+// 05 Historical investigation / April All
+MEASURE 'Radar Measures'[April All] =
+CALCULATE([All Reporting Change], REMOVEFILTERS(Dim_Date), Dim_Date[date] = DATE(2025,4,1))
+
+// 05 Historical investigation / April Matched
+MEASURE 'Radar Measures'[April Matched] =
+CALCULATE([All Matched Change], REMOVEFILTERS(Dim_Date), Dim_Date[date] = DATE(2025,4,1))
+
+// Locked release comparison, immune to bank, population and period slicers.
+MEASURE 'Radar Measures'[April Original] =
+CALCULATE([Average Approval Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),
+    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,4,1), Cohort[Population] = "Original 39")
+
+// Locked release comparison, immune to bank, population and period slicers.
+MEASURE 'Radar Measures'[May Original] =
+CALCULATE([Average Approval Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),
+    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = "Original 39")
+
+// Locked release comparison, immune to bank, population and period slicers.
+MEASURE 'Radar Measures'[May Original Change] =
+CALCULATE([Matched-Bank Approval Change], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),
+    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = "Original 39")
+
+// Locked release comparison, immune to bank, population and period slicers.
+MEASURE 'Radar Measures'[May Increases] =
+CALCULATE([Up in Month], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),
+    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = "Original 39")
+
+// Locked release comparison, immune to bank, population and period slicers.
+MEASURE 'Radar Measures'[May Pairs] =
+CALCULATE([Matched Banks], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),
+    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = "Original 39")
+
+// Locked release comparison, immune to bank, population and period slicers.
+MEASURE 'Radar Measures'[May Expanded Change] =
+CALCULATE([Matched-Bank Approval Change], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank),
+    REMOVEFILTERS(Cohort), Dim_Date[date] = DATE(2025,5,1), Cohort[Population] = "Expanded 34")
+
+// 05 Historical investigation / May BD Reduction
+MEASURE 'Radar Measures'[May BD Reduction] =
+VAR aprilValue = CALCULATE([Average Business Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,4,1), Cohort[Population]="Original 39")
+VAR mayValue = CALCULATE([Average Business Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,5,1), Cohort[Population]="Original 39")
+RETURN IF(NOT ISBLANK(aprilValue) && NOT ISBLANK(mayValue),100*(aprilValue-mayValue))
+
+// 05 Historical investigation / May TD Reduction
+MEASURE 'Radar Measures'[May TD Reduction] =
+VAR aprilValue = CALCULATE([Average Technical Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,4,1), Cohort[Population]="Original 39")
+VAR mayValue = CALCULATE([Average Technical Decline Rate], REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort), Dim_Date[date]=DATE(2025,5,1), Cohort[Population]="Original 39")
+RETURN IF(NOT ISBLANK(aprilValue) && NOT ISBLANK(mayValue),100*(aprilValue-mayValue))
+
+// 05 Historical investigation / May Evidence
+MEASURE 'Radar Measures'[May Evidence] =
+"Original   " & FORMAT([April Original],"0.00%") & "  →  " & FORMAT([May Original],"0.00%")
+ & "    |    " & FORMAT([May Original Change],"+0.00") & " pp    |    " & [May Increases] & "/" & [May Pairs] & " up"
+
+// 05 Historical investigation / May Composition
+MEASURE 'Radar Measures'[May Composition] =
+"BD down " & FORMAT([May BD Reduction],"0.00") & " pp    ·    TD down " & FORMAT([May TD Reduction],"0.00") & " pp    ·    Expanded " & FORMAT([May Expanded Change],"+0.00") & " pp"
+
+// 05 Historical investigation / Bias Evidence
+MEASURE 'Radar Measures'[Bias Evidence] =
+"Apr 2025    List " & FORMAT([April All],"+0.000;-0.000") & " pp    /    Paired " & FORMAT([April Matched],"+0.000;-0.000") & " pp"
+
+// Keeps the inventory calendar visible, including gaps, with no imputed performance.
+MEASURE 'Radar Measures'[Calendar Anchor] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(NOT ISBLANK(ym) && CONTAINS(ALL(QualityCoverage),QualityCoverage[filename_month],ym),
+    IF(ISBLANK([Average Approval Rate]),"No eligible data","Observed"))
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[Approval run 1] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2025-01" && ym <= "2025-05", [Average Approval Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[Approval run 2] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2025-08" && ym <= "2025-12", [Average Approval Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[Approval run 3] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-03" && ym <= "2026-03", [Average Approval Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[Approval run 4] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-06" && ym <= "2026-06", [Average Approval Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[Approval run 5] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-08" && ym <= "2026-10", [Average Approval Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[BD run 1] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2025-01" && ym <= "2025-05", [Average Business Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[BD run 2] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2025-08" && ym <= "2025-12", [Average Business Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[BD run 3] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-03" && ym <= "2026-03", [Average Business Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[BD run 4] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-06" && ym <= "2026-06", [Average Business Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[BD run 5] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-08" && ym <= "2026-10", [Average Business Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[TD run 1] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2025-01" && ym <= "2025-05", [Average Technical Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[TD run 2] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2025-08" && ym <= "2025-12", [Average Technical Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[TD run 3] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-03" && ym <= "2026-03", [Average Technical Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[TD run 4] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-06" && ym <= "2026-06", [Average Technical Decline Rate])
+
+// One verified calendar run per line series. Endpoint markers keep isolated months visible.
+MEASURE 'Radar Measures'[TD run 5] =
+VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+RETURN IF(ym >= "2026-08" && ym <= "2026-10", [Average Technical Decline Rate])
+
+EVALUATE ROW("Eligible",[Eligible Records],"Coverage",[Analytical Coverage %],"Mean",[Peer Approval Benchmark],"SD",[Peer Volatility Benchmark])

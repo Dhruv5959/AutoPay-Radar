@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AutoPay_Radar"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d33da794-f0be-417c-b80f-ab12e409bf09"
+  }
+}

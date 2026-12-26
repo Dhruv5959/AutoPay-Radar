@@ -8,7 +8,7 @@ from nbclient import NotebookClient
 
 from .config import ROOT
 
-BOOK = ROOT / "notebooks/05b_exploratory_analysis.ipynb"
+BOOK = ROOT / "notebooks/05d_exploratory_analysis.ipynb"
 
 
 def main() -> None:

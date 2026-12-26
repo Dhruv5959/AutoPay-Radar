@@ -1,3 +1,7 @@
+# Phase 05D private release. Run python -m src.release_05d to load and reconcile first.
+# Unversioned tables and views preserve the original release.
+# The expanded cohort covers every verified month in the release, including separated periods.
+# Only matched adjacent months support monthly changes. Historical May comparisons use January to May 2025.
 # creating database
 
 create database if not exists autopay_radar character set utf8mb4 collate utf8mb4_0900_bin;
@@ -5,26 +9,26 @@ use autopay_radar;
 
 # creating tables
 
-CREATE TABLE IF NOT EXISTS dim_bank (
+CREATE TABLE IF NOT EXISTS dim_bank_05d (
     bank_id VARCHAR(32) PRIMARY KEY,
     bank_name VARCHAR(160) NOT NULL,
-    CONSTRAINT ck_bank_label CHECK (CHAR_LENGTH(TRIM(bank_name)) > 0)
+    CONSTRAINT ck_bank_label_05d CHECK (CHAR_LENGTH(TRIM(bank_name)) > 0)
 ) ENGINE=InnoDB;
 
 # One calendar row per inventory month. This table alone establishes no source dates.
-CREATE TABLE IF NOT EXISTS dim_date (
+CREATE TABLE IF NOT EXISTS dim_date_05d (
     month_start DATE PRIMARY KEY,
     month_code CHAR(7) NOT NULL UNIQUE,
     calendar_year SMALLINT GENERATED ALWAYS AS (YEAR(month_start)) STORED,
     month_number TINYINT GENERATED ALWAYS AS (MONTH(month_start)) STORED,
-    CONSTRAINT ck_month_start CHECK (DAY(month_start) = 1),
-    CONSTRAINT ck_month_code CHECK (
+    CONSTRAINT ck_month_start_05d CHECK (DAY(month_start) = 1),
+    CONSTRAINT ck_month_code_05d CHECK (
         month_code = CONCAT(YEAR(month_start), '-', LPAD(MONTH(month_start), 2, '0'))
     )
 ) ENGINE=InnoDB;
 
 # Grain is one physical active source record. An unresolved bank-month may repeat.
-CREATE TABLE IF NOT EXISTS fact_execution (
+CREATE TABLE IF NOT EXISTS fact_execution_05d (
     record_id CHAR(64) PRIMARY KEY,
     bank_id VARCHAR(32) NOT NULL,
     bank_name_raw VARCHAR(160) NOT NULL,
@@ -62,33 +66,33 @@ CREATE TABLE IF NOT EXISTS fact_execution (
     superseded_by_hash VARCHAR(64) NOT NULL,
     eligible_month DATE GENERATED ALWAYS AS (IF(is_rate_eligible, reporting_month, NULL)) STORED,
 
-    CONSTRAINT fk_bank FOREIGN KEY (bank_id) REFERENCES dim_bank(bank_id),
-    CONSTRAINT fk_inventory_period FOREIGN KEY (filename_month) REFERENCES dim_date(month_code),
-    CONSTRAINT fk_verified_period FOREIGN KEY (reporting_month) REFERENCES dim_date(month_start),
-    CONSTRAINT uq_eligible UNIQUE (bank_id, eligible_month),
-    CONSTRAINT uq_lineage UNIQUE (source_path, source_sheet, source_row),
+    CONSTRAINT fk_bank_05d FOREIGN KEY (bank_id) REFERENCES dim_bank_05d(bank_id),
+    CONSTRAINT fk_inventory_period_05d FOREIGN KEY (filename_month) REFERENCES dim_date_05d(month_code),
+    CONSTRAINT fk_verified_period_05d FOREIGN KEY (reporting_month) REFERENCES dim_date_05d(month_start),
+    CONSTRAINT uq_eligible_05d UNIQUE (bank_id, eligible_month),
+    CONSTRAINT uq_lineage_05d UNIQUE (source_path, source_sheet, source_row),
     INDEX ix_status_period (validation_status, filename_month),
-    CONSTRAINT ck_lineage CHECK (source_row > 0 AND CHAR_LENGTH(source_path) > 0
+    CONSTRAINT ck_lineage_05d CHECK (source_row > 0 AND CHAR_LENGTH(source_path) > 0
         AND CHAR_LENGTH(source_file) > 0 AND CHAR_LENGTH(source_sheet) > 0
         AND REGEXP_LIKE(record_id, '^[a-f0-9]{64}$') AND REGEXP_LIKE(source_hash, '^[a-f0-9]{64}$')),
-    CONSTRAINT ck_flags CHECK (is_rate_eligible IN (0,1) AND in_balanced_cohort IN (0,1)
+    CONSTRAINT ck_flags_05d CHECK (is_rate_eligible IN (0,1) AND in_balanced_cohort IN (0,1)
         AND structural_valid IN (0,1) AND numeric_valid IN (0,1) AND identity_valid IN (0,1)
         AND source_verified IN (0,1) AND volume_eligible IN (0,1) AND publication_ready IN (0,1)),
-    CONSTRAINT ck_period CHECK (
+    CONSTRAINT ck_period_05d CHECK (
         (source_verified = 0 AND reporting_month IS NULL AND date_status = 'unresolved')
         OR (source_verified = 1 AND reporting_month IS NOT NULL AND date_status = 'confirmed'
             AND heading_month IS NOT NULL AND heading_month = filename_month
             AND filename_month = CONCAT(YEAR(reporting_month), '-', LPAD(MONTH(reporting_month), 2, '0')))
     ),
-    CONSTRAINT ck_ranges CHECK (approval_rate BETWEEN 0 AND 1 AND bd_rate BETWEEN 0 AND 1
+    CONSTRAINT ck_ranges_05d CHECK (approval_rate BETWEEN 0 AND 1 AND bd_rate BETWEEN 0 AND 1
         AND td_rate BETWEEN 0 AND 1 AND total_volume >= 0),
-    CONSTRAINT ck_numeric CHECK (numeric_valid = 0 OR
+    CONSTRAINT ck_numeric_05d CHECK (numeric_valid = 0 OR
         (approval_rate IS NOT NULL AND bd_rate IS NOT NULL AND td_rate IS NOT NULL
          AND total_volume IS NOT NULL AND ABS(approval_rate + bd_rate + td_rate - 1) <= 0.000200000001)),
-    CONSTRAINT ck_status CHECK (is_rate_eligible = (validation_status = 'validated')
+    CONSTRAINT ck_status_05d CHECK (is_rate_eligible = (validation_status = 'validated')
         AND (is_rate_eligible = 0 OR (structural_valid AND numeric_valid AND identity_valid AND source_verified))
         AND in_balanced_cohort <= is_rate_eligible),
-    CONSTRAINT ck_volume CHECK (volume_eligible <= is_rate_eligible AND publication_ready <= volume_eligible
+    CONSTRAINT ck_volume_05d CHECK (volume_eligible <= is_rate_eligible AND publication_ready <= volume_eligible
         AND ((volume_eligible = 0 AND total_attempts_est IS NULL)
              OR (volume_eligible = 1 AND volume_unit IN ('attempts','thousand','lakh','million','crore')
                  AND total_attempts_est IS NOT NULL AND total_attempts_est >= 0)))
@@ -100,9 +104,9 @@ CREATE TABLE IF NOT EXISTS fact_execution (
 
 set @view_sql = if(
     exists (select 1 from information_schema.tables
-            where table_schema = database() and table_name = 'v_master'),
+            where table_schema = database() and table_name = 'v_master_05d'),
     'do 0',
-    'create sql security invoker view v_master as
+    'create sql security invoker view v_master_05d as
      select f.filename_month, b.bank_name, f.reporting_month, f.validation_status,
             f.is_rate_eligible, f.approval_rate, f.bd_rate, f.td_rate, f.date_status,
             f.in_balanced_cohort, f.quality_issue_codes, f.bank_id, f.bank_name_raw,
@@ -114,9 +118,9 @@ set @view_sql = if(
             f.is_rate_eligible as is_analytics_eligible, f.publication_ready,
             f.is_rate_eligible as rate_eligible, f.volume_eligible, f.version,
             f.superseded_by_hash, f.approval_rate_raw, f.bd_rate_raw, f.td_rate_raw
-     from fact_execution as f
-     join dim_bank as b on b.bank_id = f.bank_id
-     left join dim_date as d on d.month_start = f.reporting_month'
+     from fact_execution_05d as f
+     join dim_bank_05d as b on b.bank_id = f.bank_id
+     left join dim_date_05d as d on d.month_start = f.reporting_month'
 );
 prepare radar_view from @view_sql;
 execute radar_view;
@@ -124,10 +128,10 @@ deallocate prepare radar_view;
 
 set @view_sql = if(
     exists (select 1 from information_schema.tables
-            where table_schema = database() and table_name = 'v_rate_eligible'),
+            where table_schema = database() and table_name = 'v_rate_eligible_05d'),
     'do 0',
-    'create sql security invoker view v_rate_eligible as
-     select * from v_master where is_rate_eligible = 1 and source_verified = 1'
+    'create sql security invoker view v_rate_eligible_05d as
+     select * from v_master_05d where is_rate_eligible = 1 and source_verified = 1'
 );
 prepare radar_view from @view_sql;
 execute radar_view;
@@ -135,10 +139,10 @@ deallocate prepare radar_view;
 
 set @view_sql = if(
     exists (select 1 from information_schema.tables
-            where table_schema = database() and table_name = 'v_balanced_cohort'),
+            where table_schema = database() and table_name = 'v_balanced_cohort_05d'),
     'do 0',
-    'create sql security invoker view v_balanced_cohort as
-     select * from v_rate_eligible where in_balanced_cohort = 1'
+    'create sql security invoker view v_balanced_cohort_05d as
+     select * from v_rate_eligible_05d where in_balanced_cohort = 1'
 );
 prepare radar_view from @view_sql;
 execute radar_view;
@@ -146,10 +150,10 @@ deallocate prepare radar_view;
 
 set @view_sql = if(
     exists (select 1 from information_schema.tables
-            where table_schema = database() and table_name = 'v_provisional'),
+            where table_schema = database() and table_name = 'v_provisional_05d'),
     'do 0',
-    'create sql security invoker view v_provisional as
-     select * from v_master where validation_status = ''provisional'''
+    'create sql security invoker view v_provisional_05d as
+     select * from v_master_05d where validation_status = ''provisional'''
 );
 prepare radar_view from @view_sql;
 execute radar_view;
@@ -157,10 +161,10 @@ deallocate prepare radar_view;
 
 set @view_sql = if(
     exists (select 1 from information_schema.tables
-            where table_schema = database() and table_name = 'v_quarantined'),
+            where table_schema = database() and table_name = 'v_quarantined_05d'),
     'do 0',
-    'create sql security invoker view v_quarantined as
-     select * from v_master where validation_status = ''quarantined'''
+    'create sql security invoker view v_quarantined_05d as
+     select * from v_master_05d where validation_status = ''quarantined'''
 );
 prepare radar_view from @view_sql;
 execute radar_view;
@@ -168,9 +172,9 @@ deallocate prepare radar_view;
 
 set @view_sql = if(
     exists (select 1 from information_schema.tables
-            where table_schema = database() and table_name = 'v_monthly_coverage'),
+            where table_schema = database() and table_name = 'v_monthly_coverage_05d'),
     'do 0',
-    'create sql security invoker view v_monthly_coverage as
+    'create sql security invoker view v_monthly_coverage_05d as
      select d.month_code as filename_month, count(f.record_id) as active_rows,
             count(f.reporting_month) as confirmed_rows,
             coalesce(sum(f.is_rate_eligible), 0) as rate_eligible_rows,
@@ -179,37 +183,55 @@ set @view_sql = if(
             coalesce(sum(f.validation_status = ''quarantined''), 0) as quarantined_rows,
             coalesce(sum(f.volume_eligible), 0) as volume_eligible_rows,
             count(f.record_id) - count(f.reporting_month) as unresolved_rows
-     from dim_date as d
-     left join fact_execution as f on f.filename_month = d.month_code
+     from dim_date_05d as d
+     left join fact_execution_05d as f on f.filename_month = d.month_code
      group by d.month_code'
 );
 prepare radar_view from @view_sql;
 execute radar_view;
 deallocate prepare radar_view;
 
-# On a new database, run python -m src.mysql_import from the project root after setup.
+# On a new database, run python -m src.release_05d from the project root after setup.
 # The Python pipeline checks the master and loads active records. Rates are stored as fractions.
+
+# Historical membership is defined independently of the expanded flag.
+set @view_sql = if(
+    exists (select 1 from information_schema.tables
+            where table_schema = database() and table_name = 'v_historical_05d'),
+    'do 0',
+    'CREATE SQL SECURITY INVOKER VIEW v_historical_05d AS
+SELECT e.* FROM v_rate_eligible_05d AS e
+JOIN (
+    SELECT bank_id FROM v_rate_eligible_05d
+    WHERE reporting_month BETWEEN ''2025-01-01'' AND ''2025-05-01''
+    GROUP BY bank_id HAVING COUNT(DISTINCT reporting_month) = 5
+) AS members ON members.bank_id = e.bank_id
+WHERE e.reporting_month BETWEEN ''2025-01-01'' AND ''2025-05-01'''
+);
+prepare radar_view from @view_sql;
+execute radar_view;
+deallocate prepare radar_view;
 
 # 1 data exploration
 
 # verifying imported records
 
-select * from v_master;
+select * from v_master_05d;
 
 # checking total number of records
 
 select count(*) as total_records, count(distinct record_id) as unique_records
-from fact_execution;
+from fact_execution_05d;
 
 # verifying table structure
 
-describe fact_execution;
+describe fact_execution_05d;
 
 # inspecting the first 10 records
 
 select filename_month, bank_name, reporting_month, validation_status,
        approval_rate, bd_rate, td_rate, source_file, source_row
-from v_master
+from v_master_05d
 order by filename_month, source_path, source_sheet, source_row
 limit 10;
 
@@ -220,24 +242,24 @@ show full tables;
 # checking distinct bank names
 
 select distinct bank_name
-from dim_bank
+from dim_bank_05d
 order by bank_name;
 
 # checking total number of unique banks
 
 select count(distinct bank_id) as active_bank_keys,
        count(distinct case when is_rate_eligible = 1 then bank_id end) as eligible_banks
-from fact_execution;
+from fact_execution_05d;
 
 # checking available reporting months
 
 with periods as (
     select reporting_month, count(distinct bank_id) as banks,
            sum(in_balanced_cohort) as cohort_banks
-    from v_rate_eligible group by reporting_month
+    from v_rate_eligible_05d group by reporting_month
 )
-select periods.*, lag(reporting_month) over w as prior_date,
-       lead(reporting_month) over w as next_date,
+select periods.*, lag(reporting_month) over w as prior_observed_date,
+       lead(reporting_month) over w as next_observed_date,
        coalesce(timestampdiff(month, lag(reporting_month) over w, reporting_month) = 1, 0)
            as has_prior_month
 from periods
@@ -250,14 +272,14 @@ select min(reporting_month) as first_confirmed_month,
        max(reporting_month) as last_confirmed_month,
        count(distinct reporting_month) as confirmed_months,
        count(distinct filename_month) as file_months
-from fact_execution;
+from fact_execution_05d;
 
 # checking monthly record counts
 
 select filename_month, count(*) as active_records,
        count(reporting_month) as confirmed_dates,
        sum(is_rate_eligible) as eligible_records
-from fact_execution
+from fact_execution_05d
 group by filename_month
 order by filename_month;
 
@@ -266,8 +288,8 @@ order by filename_month;
 select b.bank_id, b.bank_name, count(*) as active_records,
        count(distinct f.reporting_month) as confirmed_months,
        sum(f.is_rate_eligible) as eligible_months
-from dim_bank as b
-inner join fact_execution as f on f.bank_id = b.bank_id
+from dim_bank_05d as b
+inner join fact_execution_05d as f on f.bank_id = b.bank_id
 group by b.bank_id, b.bank_name
 order by eligible_months desc, b.bank_name;
 
@@ -275,7 +297,7 @@ order by eligible_months desc, b.bank_name;
 
 select validation_status, count(*) as records, sum(source_verified) as confirmed_dates,
        round(100.0 * count(*) / nullif(sum(count(*)) over (), 0), 2) as share_pct
-from fact_execution
+from fact_execution_05d
 group by validation_status
 order by records desc;
 
@@ -284,7 +306,7 @@ order by records desc;
 
 select filename_month, volume_unit, min(total_volume) as lowest_reported_value,
        max(total_volume) as highest_reported_value, count(total_volume) as numeric_values
-from fact_execution
+from fact_execution_05d
 group by filename_month, volume_unit
 order by filename_month, volume_unit;
 
@@ -292,19 +314,19 @@ order by filename_month, volume_unit;
 
 select round(100 * min(approval_rate), 4) as min_approval_pct,
        round(100 * max(approval_rate), 4) as max_approval_pct
-from v_rate_eligible;
+from v_rate_eligible_05d;
 
 # checking minimum and maximum business decline rates
 
 select round(100 * min(bd_rate), 4) as min_bd_pct,
        round(100 * max(bd_rate), 4) as max_bd_pct
-from v_rate_eligible;
+from v_rate_eligible_05d;
 
 # checking minimum and maximum technical decline rates
 
 select round(100 * min(td_rate), 4) as min_td_pct,
        round(100 * max(td_rate), 4) as max_td_pct
-from v_rate_eligible;
+from v_rate_eligible_05d;
 
 # checking available source files and source lineage
 
@@ -312,7 +334,7 @@ select filename_month, heading_month, reporting_month, version, source_verified,
        source_file, source_path, source_sheet, source_hash,
        min(source_row) as first_source_row, max(source_row) as last_source_row,
        count(*) as imported_records
-from fact_execution
+from fact_execution_05d
 group by filename_month, heading_month, reporting_month, version, source_verified,
          source_file, source_path, source_sheet, source_hash
 order by filename_month, source_file, source_sheet;
@@ -329,14 +351,14 @@ select validation_status, count(*) as records,
        sum(td_rate is null) as missing_td,
        sum(total_volume is null) as missing_volume,
        sum(total_attempts_est is null) as unavailable_attempt_estimates
-from fact_execution
+from fact_execution_05d
 group by validation_status;
 
 # checking duplicate bank-month records
 
 select bank_id, bank_name, reporting_month, count(*) as records,
        sum(is_rate_eligible) as eligible_records
-from v_master
+from v_master_05d
 where reporting_month is not null
 group by bank_id, bank_name, reporting_month
 having count(*) > 1
@@ -348,7 +370,7 @@ order by reporting_month, bank_name;
 select heading_month, bank_name_raw, approval_rate_raw, bd_rate_raw, td_rate_raw,
        total_volume_raw, count(*) as copies,
        group_concat(filename_month order by filename_month) as file_months
-from fact_execution
+from fact_execution_05d
 group by heading_month, bank_name_raw, approval_rate_raw, bd_rate_raw, td_rate_raw, total_volume_raw
 having count(*) > 1
 order by copies desc, heading_month, bank_name_raw;
@@ -358,7 +380,7 @@ order by copies desc, heading_month, bank_name_raw;
 select bank_id, bank_name, count(distinct bank_name_raw) as spellings,
        group_concat(distinct bank_name_raw order by bank_name_raw separator ' | ') as source_names,
        sum(identity_valid = 0) as unverified_rows
-from v_master
+from v_master_05d
 group by bank_id, bank_name
 having count(distinct bank_name_raw) > 1 or sum(identity_valid = 0) > 0
 order by bank_name;
@@ -367,7 +389,7 @@ order by bank_name;
 
 select filename_month, bank_name_raw, approval_rate_raw, approval_rate,
        source_sheet, source_row, quality_issue_codes
-from fact_execution
+from fact_execution_05d
 where approval_rate is null or approval_rate not between 0 and 1
 order by filename_month, source_row;
 
@@ -375,7 +397,7 @@ order by filename_month, source_row;
 
 select filename_month, bank_name_raw, bd_rate_raw, bd_rate,
        source_sheet, source_row, quality_issue_codes
-from fact_execution
+from fact_execution_05d
 where bd_rate is null or bd_rate not between 0 and 1
 order by filename_month, source_row;
 
@@ -383,7 +405,7 @@ order by filename_month, source_row;
 
 select filename_month, bank_name_raw, td_rate_raw, td_rate,
        source_sheet, source_row, quality_issue_codes
-from fact_execution
+from fact_execution_05d
 where td_rate is null or td_rate not between 0 and 1
 order by filename_month, source_row;
 
@@ -392,7 +414,7 @@ order by filename_month, source_row;
 
 with outcomes as (
     select validation_status, filename_month, approval_rate + bd_rate + td_rate as rate_sum
-    from fact_execution
+    from fact_execution_05d
 )
 select filename_month, validation_status, count(*) as records,
        sum(rate_sum is null) as incomplete_rows,
@@ -405,7 +427,7 @@ order by filename_month, validation_status;
 # checking zero or negative reported volumes
 
 select filename_month, bank_name_raw, total_volume_raw, total_volume, volume_unit, validation_status
-from fact_execution
+from fact_execution_05d
 where total_volume <= 0
 order by filename_month, source_row;
 
@@ -413,15 +435,15 @@ order by filename_month, source_row;
 # checking missing bank-month observations
 
 with banks as (
-    select distinct bank_id, bank_name from v_rate_eligible
+    select distinct bank_id, bank_name from v_rate_eligible_05d
 ),
 months as (
-    select distinct reporting_month from v_rate_eligible
+    select distinct reporting_month from v_rate_eligible_05d
 )
 select b.bank_id, b.bank_name, m.reporting_month as missing_month
 from banks as b
 cross join months as m
-left join v_rate_eligible as e on e.bank_id = b.bank_id and e.reporting_month = m.reporting_month
+left join v_rate_eligible_05d as e on e.bank_id = b.bank_id and e.reporting_month = m.reporting_month
 where e.record_id is null
 order by b.bank_name, missing_month;
 
@@ -429,7 +451,7 @@ order by b.bank_name, missing_month;
 
 select filename_month, bank_id, bank_name_raw, approval_rate_raw, bd_rate_raw,
        td_rate_raw, total_volume_raw, source_file, source_sheet, source_row
-from v_quarantined
+from v_quarantined_05d
 where find_in_set('CONFLICTING_BANK_MONTH', replace(quality_issue_codes, '|', ',')) > 0
 order by filename_month, bank_id, source_row;
 
@@ -437,21 +459,21 @@ order by filename_month, bank_id, source_row;
 
 select filename_month, bank_name_raw, source_verified, identity_valid, numeric_valid,
        quality_issue_codes, source_file, source_row
-from v_provisional
+from v_provisional_05d
 order by filename_month, source_row;
 
 # checking quarantined records
 
 select filename_month, bank_name_raw, source_verified, identity_valid, numeric_valid,
        quality_issue_codes, source_file, source_row
-from v_quarantined
+from v_quarantined_05d
 order by filename_month, source_row;
 
 # A row can carry several codes. Show provisional issues separately.
 # checking quarantine reasons
 
 select m.validation_status, j.issue_code, count(distinct m.record_id) as affected_rows
-from v_master as m
+from v_master_05d as m
 join json_table(
     concat('[', replace(json_quote(m.quality_issue_codes), '|', '","'), ']'),
     '$[*]' columns(issue_code varchar(100) path '$')
@@ -466,7 +488,7 @@ order by m.validation_status, affected_rows desc, j.issue_code;
 select count(*) as active_rows,
        sum(version = 'replacement') as active_replacements,
        sum(superseded_by_hash <> '') as superseded_rows_in_active_data
-from fact_execution;
+from fact_execution_05d;
 
 # checking rate-eligible records
 
@@ -474,29 +496,29 @@ select count(*) as eligible_records, count(distinct bank_id) as eligible_banks,
        count(distinct reporting_month) as eligible_months,
        sum(structural_valid = 0 or numeric_valid = 0 or identity_valid = 0
            or source_verified = 0 or reporting_month is null) as failed_checks
-from v_rate_eligible;
+from v_rate_eligible_05d;
 
 # checking volume-eligible records
 
 select count(*) as active_rows, sum(volume_eligible) as volume_rows,
        sum(volume_unit = 'unknown') as unknown_units, count(total_attempts_est) as estimates,
        sum(publication_ready) as cleared_rows
-from v_master;
+from v_master_05d;
 
-# Check the flag against independent membership in all five consecutive months.
+# Check the flag against independent membership in every eligible reporting month.
 # verifying balanced cohort membership
 
 with coverage as (
     select bank_id, count(distinct reporting_month) as months_present,
-           timestampdiff(month, min(reporting_month), max(reporting_month)) as month_span,
+           (select count(distinct reporting_month) from v_rate_eligible_05d) as required_months,
            sum(in_balanced_cohort) as flagged_rows
-    from v_rate_eligible
+    from v_rate_eligible_05d
     group by bank_id
 )
-select sum(months_present = 5 and month_span = 4) as complete_banks,
-       sum(flagged_rows = 5) as balanced_banks,
+select sum(months_present = required_months) as complete_banks,
+       sum(flagged_rows = required_months) as balanced_banks,
        sum(flagged_rows) as balanced_records,
-       sum(flagged_rows <> if(months_present = 5 and month_span = 4, 5, 0)) as mismatched_banks
+       sum(flagged_rows <> if(months_present = required_months, required_months, 0)) as mismatched_banks
 from coverage;
 
 # checking monthly data quality coverage
@@ -505,14 +527,14 @@ with lineage as (
     select filename_month, count(distinct source_hash) as active_sources,
            sum(version = 'replacement') as replacement_rows,
            sum(heading_month = filename_month) as heading_matches
-    from v_master group by filename_month
+    from v_master_05d group by filename_month
 )
 select filename_month, active_rows, confirmed_rows, rate_eligible_rows, balanced_rows,
        provisional_rows, quarantined_rows, unresolved_rows, volume_eligible_rows,
        active_sources, replacement_rows, heading_matches,
        round(100.0 * rate_eligible_rows / nullif(active_rows, 0), 2) as usable_pct,
        active_rows - rate_eligible_rows - provisional_rows - quarantined_rows as unclassified_rows
-from v_monthly_coverage left join lineage using (filename_month)
+from v_monthly_coverage_05d left join lineage using (filename_month)
 order by filename_month;
 
 # 3 business analysis
@@ -525,23 +547,23 @@ order by filename_month;
 select count(*) as active_records,
        sum(is_rate_eligible) as eligible_records,
        round(100.0 * sum(is_rate_eligible) / nullif(count(*), 0), 2) as analytical_coverage_pct
-from v_master;
+from v_master_05d;
 
-# Compare the monthly list, the intersection of adjacent months and the fixed five-month cohort.
+# Compare the monthly list, the intersection of adjacent months and the expanded cohort.
 # Q2. How does monthly approval performance differ between changing bank populations and matched banks?
 
 with monthly as (
     select reporting_month, count(*) as banks, avg(approval_rate) as all_mean,
            sum(in_balanced_cohort) as balanced_banks,
            avg(case when in_balanced_cohort = 1 then approval_rate end) as balanced_mean
-    from v_rate_eligible
+    from v_rate_eligible_05d
     group by reporting_month
 ),
 matched as (
     select b.reporting_month, count(*) as matched_banks,
            avg(a.approval_rate) as prior_mean, avg(b.approval_rate) as current_mean
-    from v_rate_eligible as a
-    inner join v_rate_eligible as b on b.bank_id = a.bank_id
+    from v_rate_eligible_05d as a
+    inner join v_rate_eligible_05d as b on b.bank_id = a.bank_id
         and b.reporting_month = date_add(a.reporting_month, interval 1 month)
     group by b.reporting_month
 )
@@ -561,15 +583,18 @@ order by b.reporting_month;
 
 with pairs as (
     select a.bank_id, b.in_balanced_cohort, a.approval_rate as april, b.approval_rate as may_rate
-    from v_rate_eligible as a
-    inner join v_rate_eligible as b on b.bank_id = a.bank_id
+    from v_rate_eligible_05d as a
+    inner join v_rate_eligible_05d as b on b.bank_id = a.bank_id
         and b.reporting_month = date_add(a.reporting_month, interval 1 month)
     where b.reporting_month = '2025-05-01'
 ),
 populations as (
     select 'All April-May matches' as population, april, may_rate from pairs
     union all
-    select 'Five-month cohort', april, may_rate from pairs where in_balanced_cohort = 1
+    select 'Original five-month cohort', april, may_rate from pairs
+    where bank_id in (select bank_id from v_historical_05d)
+    union all
+    select 'Expanded cohort', april, may_rate from pairs where in_balanced_cohort = 1
 )
 select population, count(*) as matched_banks, sum(may_rate > april) as improving_banks,
        round(100 * avg(april), 2) as april_approval_pct,
@@ -587,8 +612,8 @@ with reductions as (
            avg(a.td_rate - b.td_rate) as td_reduction,
            sum(b.bd_rate < a.bd_rate) as lower_bd_banks,
            sum(b.td_rate < a.td_rate) as lower_td_banks
-    from v_balanced_cohort as a
-    inner join v_balanced_cohort as b on b.bank_id = a.bank_id
+    from v_historical_05d as a
+    inner join v_historical_05d as b on b.bank_id = a.bank_id
     where a.reporting_month = '2025-04-01' and b.reporting_month = '2025-05-01'
 )
 select paired_banks, lower_bd_banks, lower_td_banks,
@@ -606,10 +631,9 @@ from reductions;
 with scores as (
     select bank_id, bank_name, count(*) as eligible_months,
            avg(approval_rate) as mean_rate, stddev_pop(approval_rate) as rate_sd
-    from v_balanced_cohort
+    from v_balanced_cohort_05d
     group by bank_id, bank_name
-    having count(distinct reporting_month) = 5
-       and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+    having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
 ),
 ranked as (
     select scores.*,
@@ -631,7 +655,7 @@ order by adjusted_rank, bank_id;
 
 with monthly as (
     select reporting_month, count(*) as banks, avg(approval_rate) as mean_rate
-    from v_balanced_cohort
+    from v_balanced_cohort_05d
     group by reporting_month
 )
 select reporting_month, banks, round(100 * mean_rate, 2) as approval_pct,
@@ -643,15 +667,14 @@ from monthly
 window w as (order by reporting_month rows between 2 preceding and current row)
 order by reporting_month;
 
-# Multi-month rankings compare only banks with five consecutive eligible months. Break cutoff ties by bank ID.
+# Multi-month rankings compare only banks with all eligible reporting months. Break cutoff ties by bank ID.
 # Q7. Which are the top 10 banks with the highest average approval rates?
 
 select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_month) as last_month,
        count(*) as eligible_months, round(100 * avg(approval_rate), 3) as avg_approval_pct
-from v_balanced_cohort
+from v_balanced_cohort_05d
 group by bank_id, bank_name
-having count(distinct reporting_month) = 5
-   and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
 order by avg(approval_rate) desc, bank_id
 limit 10;
 
@@ -661,7 +684,7 @@ limit 10;
 with monthly_peers as (
     select bank_id, bank_name, reporting_month, approval_rate, in_balanced_cohort,
            (sum(approval_rate) over w - approval_rate) / nullif(count(*) over w - 1, 0) as peer_mean
-    from v_rate_eligible
+    from v_rate_eligible_05d
     window w as (partition by reporting_month)
 )
 select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_month) as last_month,
@@ -672,8 +695,7 @@ select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_mo
 from monthly_peers
 where in_balanced_cohort = 1
 group by bank_id, bank_name
-having count(distinct reporting_month) = 5
-   and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
    and count(peer_mean) = count(*)
    and sum(approval_rate < peer_mean) = count(*)
 order by avg(approval_rate - peer_mean), bank_id;
@@ -682,10 +704,9 @@ order by avg(approval_rate - peer_mean), bank_id;
 
 select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_month) as last_month,
        count(*) as eligible_months, round(100 * avg(td_rate), 3) as avg_td_pct
-from v_balanced_cohort
+from v_balanced_cohort_05d
 group by bank_id, bank_name
-having count(distinct reporting_month) = 5
-   and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
 order by avg(td_rate) desc, bank_id
 limit 10;
 
@@ -693,10 +714,9 @@ limit 10;
 
 select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_month) as last_month,
        count(*) as eligible_months, round(100 * avg(bd_rate), 3) as avg_bd_pct
-from v_balanced_cohort
+from v_balanced_cohort_05d
 group by bank_id, bank_name
-having count(distinct reporting_month) = 5
-   and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
 order by avg(bd_rate) desc, bank_id
 limit 10;
 
@@ -707,8 +727,8 @@ with changes as (
     select b.bank_id, b.bank_name, a.reporting_month as prior_month, b.reporting_month,
            a.approval_rate as prior_rate, b.approval_rate as current_rate,
            b.approval_rate - a.approval_rate as change_rate
-    from v_rate_eligible as a
-    inner join v_rate_eligible as b on b.bank_id = a.bank_id
+    from v_rate_eligible_05d as a
+    inner join v_rate_eligible_05d as b on b.bank_id = a.bank_id
         and b.reporting_month = date_add(a.reporting_month, interval 1 month)
 ),
 ranked as (
@@ -730,8 +750,8 @@ with changes as (
     select b.bank_id, b.bank_name, a.reporting_month as prior_month, b.reporting_month,
            a.approval_rate as prior_rate, b.approval_rate as current_rate,
            b.approval_rate - a.approval_rate as change_rate
-    from v_rate_eligible as a
-    inner join v_rate_eligible as b on b.bank_id = a.bank_id
+    from v_rate_eligible_05d as a
+    inner join v_rate_eligible_05d as b on b.bank_id = a.bank_id
         and b.reporting_month = date_add(a.reporting_month, interval 1 month)
 ),
 ranked as (
@@ -754,20 +774,19 @@ select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_mo
        round(100 * avg(approval_rate), 3) as avg_approval_pct,
        round(100 * stddev_pop(approval_rate), 3) as approval_sd_pp,
        round(100 * (max(approval_rate) - min(approval_rate)), 3) as approval_range_pp
-from v_balanced_cohort
+from v_balanced_cohort_05d
 group by bank_id, bank_name
-having count(distinct reporting_month) = 5
-   and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
 order by stddev_pop(approval_rate) desc, bank_id
 limit 10;
 
-# Outperformance means a positive average gap over five months, excluding the bank from its own benchmark.
+# Outperformance means a positive average gap across the expanded panel, excluding the bank from its own benchmark.
 # Q14. Which banks outperform the eligible peer average?
 
 with monthly_peers as (
     select bank_id, bank_name, reporting_month, approval_rate, in_balanced_cohort,
            (sum(approval_rate) over w - approval_rate) / nullif(count(*) over w - 1, 0) as peer_mean
-    from v_rate_eligible
+    from v_rate_eligible_05d
     window w as (partition by reporting_month)
 )
 select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_month) as last_month,
@@ -778,8 +797,7 @@ select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_mo
 from monthly_peers
 where in_balanced_cohort = 1
 group by bank_id, bank_name
-having count(distinct reporting_month) = 5
-   and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
    and count(peer_mean) = count(*)
    and avg(approval_rate - peer_mean) > 0
 order by avg(approval_rate - peer_mean) desc, bank_id;
@@ -792,12 +810,12 @@ select filename_month, active_rows, confirmed_rows, rate_eligible_rows,
        round(100.0 * rate_eligible_rows / nullif(active_rows, 0), 2) as coverage_pct,
        dense_rank() over (order by 1e0 * rate_eligible_rows / nullif(active_rows, 0),
                                    quarantined_rows desc) as review_priority
-from v_monthly_coverage
+from v_monthly_coverage_05d
 where active_rows > 0
 order by review_priority, filename_month;
 
 # Screen for below-median approval, above-median variability and either decline rate above its cohort mean.
-# This five-month screen prioritizes review. It does not diagnose a fault.
+# This expanded panel screen prioritizes review. It does not diagnose a fault.
 # Q16. Which banks require further operational investigation based on approval rates, decline rates and performance variability?
 
 with profiles as (
@@ -806,7 +824,7 @@ with profiles as (
            avg(approval_rate) as mean_approval, avg(bd_rate) as mean_bd, avg(td_rate) as mean_td,
            stddev_pop(approval_rate) as approval_sd,
            sum(in_balanced_cohort) as cohort_months
-    from v_balanced_cohort
+    from v_balanced_cohort_05d
     group by bank_id, bank_name
 ),
 comparable as (
@@ -815,8 +833,8 @@ comparable as (
            row_number() over (order by approval_sd, bank_id) as sd_position,
            count(*) over () as banks
     from profiles
-    where eligible_months = 5 and cohort_months = 5
-      and timestampdiff(month, first_month, last_month) = 4
+    where eligible_months = (select count(distinct reporting_month) from v_rate_eligible_05d)
+      and cohort_months = eligible_months
 ),
 benchmarks as (
     select avg(case when approval_position in (floor((banks + 1) / 2), floor((banks + 2) / 2))
@@ -839,7 +857,7 @@ where c.mean_approval < b.median_approval and c.approval_sd > b.median_sd
   and (c.mean_bd > b.cohort_bd or c.mean_td > b.cohort_td)
 order by c.mean_approval, c.bank_id;
 
-# Use the five-month cohort medians. Equal approval counts as high and equal variability counts as low.
+# Use the expanded cohort medians. Equal approval counts as high and equal variability counts as low.
 # These quadrants are exploratory. Shorter histories have no comparable standard deviation.
 # Q17. Which banks combine high approval rates with low performance variability?
 
@@ -849,7 +867,7 @@ with profiles as (
            avg(approval_rate) as mean_approval, avg(bd_rate) as mean_bd, avg(td_rate) as mean_td,
            stddev_pop(approval_rate) as approval_sd,
            sum(in_balanced_cohort) as cohort_months
-    from v_rate_eligible
+    from v_rate_eligible_05d
     group by bank_id, bank_name
 ),
 comparable as (
@@ -858,8 +876,8 @@ comparable as (
            row_number() over (order by approval_sd, bank_id) as sd_position,
            count(*) over () as banks
     from profiles
-    where eligible_months = 5 and cohort_months = 5
-      and timestampdiff(month, first_month, last_month) = 4
+    where eligible_months = (select count(distinct reporting_month) from v_rate_eligible_05d)
+      and cohort_months = eligible_months
 ),
 benchmarks as (
     select avg(case when approval_position in (floor((banks + 1) / 2), floor((banks + 2) / 2))
@@ -893,14 +911,14 @@ order by performance_quadrant, p.mean_approval desc, p.bank_id;
 
 with monthly as (
     select reporting_month, count(*) as banks, avg(approval_rate) as all_mean
-    from v_rate_eligible
+    from v_rate_eligible_05d
     group by reporting_month
 ),
 matched as (
     select a.reporting_month as prior_month, b.reporting_month, count(*) as matched_banks,
            avg(a.approval_rate) as prior_matched, avg(b.approval_rate) as current_matched
-    from v_rate_eligible as a
-    inner join v_rate_eligible as b on b.bank_id = a.bank_id
+    from v_rate_eligible_05d as a
+    inner join v_rate_eligible_05d as b on b.bank_id = a.bank_id
         and b.reporting_month = date_add(a.reporting_month, interval 1 month)
     group by a.reporting_month, b.reporting_month
 )
@@ -921,7 +939,7 @@ with ordered as (
     select reporting_month, approval_rate, bd_rate, td_rate,
            row_number() over (partition by reporting_month order by approval_rate, bank_id) as position_in_month,
            count(*) over (partition by reporting_month) as banks
-    from v_rate_eligible
+    from v_rate_eligible_05d
 )
 select reporting_month, count(*) as eligible_banks,
        round(100 * avg(approval_rate), 3) as avg_approval_pct,
@@ -937,10 +955,9 @@ order by reporting_month;
 
 select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_month) as last_month,
        count(*) as eligible_months, round(100 * avg(approval_rate), 3) as avg_approval_pct
-from v_balanced_cohort
+from v_balanced_cohort_05d
 group by bank_id, bank_name
-having count(distinct reporting_month) = 5
-   and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
 order by avg(approval_rate) asc, bank_id
 limit 10;
 
@@ -951,7 +968,7 @@ select bank_id, bank_name, min(reporting_month) as first_month, max(reporting_mo
        count(*) as eligible_months, count(nullif(bd_rate + td_rate, 0)) as months_with_declines,
        round(100 * avg(bd_rate / nullif(bd_rate + td_rate, 0)), 3) as business_share_pct,
        round(100 * avg(td_rate / nullif(bd_rate + td_rate, 0)), 3) as technical_share_pct
-from v_rate_eligible
+from v_rate_eligible_05d
 group by bank_id, bank_name
 order by bank_name, bank_id;
 
@@ -965,11 +982,10 @@ with stability as (
     from (
         select bank_id, bank_name, reporting_month, approval_rate,
                avg(approval_rate) over (partition by bank_id) as bank_mean
-        from v_balanced_cohort
+        from v_balanced_cohort_05d
     ) as monthly
     group by bank_id, bank_name
-    having count(distinct reporting_month) = 5
-       and timestampdiff(month, min(reporting_month), max(reporting_month)) = 4
+    having count(distinct reporting_month) = (select count(distinct reporting_month) from v_rate_eligible_05d)
 )
 select bank_id, bank_name, eligible_months,
        round(100 * mean_rate, 3) as avg_approval_pct,
@@ -986,8 +1002,8 @@ select a.reporting_month as prior_month, b.reporting_month, count(*) as matched_
        sum(b.approval_rate > a.approval_rate) as increased,
        sum(b.approval_rate < a.approval_rate) as decreased,
        sum(b.approval_rate = a.approval_rate) as unchanged
-from v_rate_eligible as a
-inner join v_rate_eligible as b on b.bank_id = a.bank_id
+from v_rate_eligible_05d as a
+inner join v_rate_eligible_05d as b on b.bank_id = a.bank_id
     and b.reporting_month = date_add(a.reporting_month, interval 1 month)
 group by a.reporting_month, b.reporting_month
 order by b.reporting_month;
@@ -998,18 +1014,18 @@ select reporting_month, count(*) as eligible_banks,
        round(100 * min(approval_rate), 4) as min_approval_pct,
        round(100 * max(approval_rate), 4) as max_approval_pct,
        round(100 * (max(approval_rate) - min(approval_rate)), 4) as approval_gap_pp
-from v_rate_eligible
+from v_rate_eligible_05d
 group by reporting_month
 order by reporting_month;
 
-# Means cover available eligible months. Rank, quadrants and review flags require the complete five-month cohort.
+# Means cover available eligible months. Rank, quadrants and review flags require the complete expanded cohort.
 # The peer gap excludes the bank each month. The review flag uses the same screen as Q16.
 # Q25. What is the overall performance and operational review summary for each bank?
 
 with monthly_peers as (
     select bank_id, bank_name, reporting_month, approval_rate, bd_rate, td_rate, in_balanced_cohort,
            (sum(approval_rate) over w - approval_rate) / nullif(count(*) over w - 1, 0) as peer_mean
-    from v_rate_eligible
+    from v_rate_eligible_05d
     window w as (partition by reporting_month)
 ),
 profiles as (
@@ -1029,8 +1045,8 @@ comparable as (
            row_number() over (order by approval_sd, bank_id) as sd_position,
            count(*) over () as banks
     from profiles
-    where eligible_months = 5 and cohort_months = 5
-      and timestampdiff(month, first_month, last_month) = 4
+    where eligible_months = (select count(distinct reporting_month) from v_rate_eligible_05d)
+      and cohort_months = eligible_months
 ),
 benchmarks as (
     select avg(case when approval_position in (floor((banks + 1) / 2), floor((banks + 2) / 2))
@@ -1075,7 +1091,7 @@ with metrics as (
            (sum(approval_rate) over w - approval_rate) / nullif(count(*) over w - 1, 0) as peer_mean,
            avg(case when in_balanced_cohort = 1 then approval_rate end) over w as balanced_mean,
            avg(td_rate) over w as monthly_td
-    from v_rate_eligible
+    from v_rate_eligible_05d
     window w as (partition by reporting_month)
 )
 select reporting_month, bank_id, bank_name, eligible_banks,
@@ -1111,8 +1127,8 @@ select b.bank_id, b.bank_name, a.reporting_month as prior_month, b.reporting_mon
        case when b.approval_rate < a.approval_rate
             then rank() over (partition by b.reporting_month order by b.approval_rate - a.approval_rate)
        end as deterioration_rank
-from v_rate_eligible as a
-inner join v_rate_eligible as b on b.bank_id = a.bank_id
+from v_rate_eligible_05d as a
+inner join v_rate_eligible_05d as b on b.bank_id = a.bank_id
     and b.reporting_month = date_add(a.reporting_month, interval 1 month)
 order by b.reporting_month, b.approval_rate - a.approval_rate desc, b.bank_id;
 
@@ -1122,7 +1138,7 @@ with history as (
     select bank_id, bank_name, reporting_month, approval_rate,
            lag(reporting_month, 2) over w as first_month,
            lag(approval_rate, 2) over w as first_rate, lag(approval_rate) over w as middle_rate
-    from v_rate_eligible
+    from v_rate_eligible_05d
     window w as (partition by bank_id order by reporting_month)
 )
 select bank_id, bank_name, first_month, reporting_month,
@@ -1140,8 +1156,8 @@ order by reporting_month, bank_id;
 
 with changes as (
     select a.bank_id, 100 * (b.approval_rate - a.approval_rate) as change_pp
-    from v_balanced_cohort as a
-    inner join v_balanced_cohort as b on b.bank_id = a.bank_id
+    from v_historical_05d as a
+    inner join v_historical_05d as b on b.bank_id = a.bank_id
     where a.reporting_month = '2025-04-01' and b.reporting_month = '2025-05-01'
 ),
 ordered as (
@@ -1161,8 +1177,8 @@ from ordered;
 
 with changes as (
     select round(100 * (b.approval_rate - a.approval_rate), 2) as change_pp
-    from v_balanced_cohort as a
-    inner join v_balanced_cohort as b on b.bank_id = a.bank_id
+    from v_historical_05d as a
+    inner join v_historical_05d as b on b.bank_id = a.bank_id
     where a.reporting_month = '2025-04-01' and b.reporting_month = '2025-05-01'
 )
 select change_pp, count(*) as banks,
@@ -1171,14 +1187,15 @@ from changes
 group by change_pp
 order by banks desc, change_pp;
 
-# A missing follow-up date means persistence cannot be assessed.
-# Q31. Can later eligible months confirm whether the May 2025 increase persisted?
+# Compare observed endpoints only. Missing months prevent a continuous persistence claim.
+# Q31. How many original panel banks exceed April and May at each observed follow-up?
 
 select f.reporting_month as follow_up, count(f.bank_id) as matched_banks,
-       sum(f.approval_rate > a.approval_rate) as above_april
-from v_balanced_cohort as a
-join v_balanced_cohort as b on a.bank_id = b.bank_id and b.reporting_month = '2025-05-01'
-left join v_rate_eligible as f on f.bank_id = b.bank_id and f.reporting_month > b.reporting_month
+       sum(f.approval_rate > a.approval_rate) as above_april,
+       sum(f.approval_rate > b.approval_rate) as above_may
+from v_historical_05d as a
+join v_historical_05d as b on a.bank_id = b.bank_id and b.reporting_month = '2025-05-01'
+inner join v_rate_eligible_05d as f on f.bank_id = b.bank_id and f.reporting_month > b.reporting_month
 where a.reporting_month = '2025-04-01'
 group by f.reporting_month
 order by follow_up;
@@ -1190,7 +1207,7 @@ with trailing_rates as (
            count(*) over w as observed_months, min(reporting_month) over w as first_month,
            avg(approval_rate) over w as mean_approval,
            avg(bd_rate) over w as mean_bd, avg(td_rate) over w as mean_td
-    from v_rate_eligible
+    from v_rate_eligible_05d
     window w as (partition by bank_id order by reporting_month rows between 2 preceding and current row)
 ),
 windows_checked as (
@@ -1214,7 +1231,7 @@ with mix as (
     select reporting_month, count(nullif(bd_rate + td_rate, 0)) as contributing_banks,
            avg(bd_rate / nullif(bd_rate + td_rate, 0)) as bd_share,
            avg(td_rate / nullif(bd_rate + td_rate, 0)) as td_share
-    from v_balanced_cohort
+    from v_balanced_cohort_05d
     group by reporting_month
 )
 select reporting_month, contributing_banks,
@@ -1234,7 +1251,7 @@ select reporting_month, count(*) as banks,
            nullif(stddev_pop(approval_rate) * stddev_pop(bd_rate), 0) as corr_bd,
        (avg(approval_rate * td_rate) - avg(approval_rate) * avg(td_rate)) /
            nullif(stddev_pop(approval_rate) * stddev_pop(td_rate), 0) as corr_td
-from v_balanced_cohort
+from v_balanced_cohort_05d
 group by reporting_month
 order by reporting_month;
 
@@ -1244,7 +1261,7 @@ with mix as (
     select bank_id, bank_name, reporting_month,
            bd_rate / nullif(bd_rate + td_rate, 0) as bd_share,
            td_rate / nullif(bd_rate + td_rate, 0) as td_share
-    from v_rate_eligible
+    from v_rate_eligible_05d
 )
 select b.bank_id, b.bank_name, a.reporting_month as prior_month, b.reporting_month,
        round(100 * a.td_share, 4) as prior_technical_share_pct,

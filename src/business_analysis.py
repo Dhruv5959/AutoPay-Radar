@@ -12,13 +12,13 @@ import re
 
 import pandas as pd
 
-from .config import ROOT
+from .config import ROOT, BASELINE
 from .mysql_audit import check, read_master
 from .mysql_import import query, reconcile
 from .mysql_local import connect
 
 SQL = ROOT / "sql/business_analysis"
-REPORTS = ROOT / "reports"
+REPORTS = ROOT / "reports/replay_05b"
 OUTPUT = REPORTS / "analytical_outputs"
 BI = OUTPUT / "powerbi"
 FIGURES = REPORTS / "figures/05b"
@@ -27,10 +27,10 @@ KEY = ["bank_id", MONTH]
 RATES = ["approval_rate", "bd_rate", "td_rate"]
 
 
-def catalog() -> dict:
+def catalog(directory=SQL) -> dict:
     """Each annotated query runs independently with autopay_radar selected."""
     items = {}
-    for path in sorted(SQL.glob("*.sql")):
+    for path in sorted(directory.glob("*.sql")):
         for block in path.read_text(encoding="utf-8").split(";"):
             if not block.strip():
                 continue
@@ -76,7 +76,7 @@ def snapshot() -> tuple:
                 eligible_banks=report["eligible_banks"],
             )
             frames = {
-                key: normalize(query(cursor, entry["sql"])) for key, entry in catalog().items()
+                key: normalize(query(cursor, entry["sql"])) for key, entry in catalog(BASELINE / "sql/business_analysis").items()
             }
             frames["eligible"] = normalize(
                 query(
@@ -153,7 +153,7 @@ def main() -> None:
     )
     (REPORTS / "Phase_05B_SQL_Reference.sql").write_text(
         "-- Run with autopay_radar selected. Read-only queries in ID order.\n\n"
-        + "\n\n".join(p.read_text(encoding="utf-8").strip() for p in sorted(SQL.glob("*.sql")))
+        + "\n\n".join(p.read_text(encoding="utf-8").strip() for p in sorted((BASELINE / "sql/business_analysis").glob("*.sql")))
         + "\n",
         encoding="utf-8",
     )

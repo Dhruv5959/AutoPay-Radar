@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "a6014f0f74a53c8685bd",
+  "displayName": "Decline Intelligence",
+  "width": 1600,
+  "height": 900,
+  "displayOption": "FitToPage",
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#111827'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "7b92297858211a2ca889",
+      "target": "98ff41e339b5c703d81a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7b92297858211a2ca889",
+      "target": "9ed6815d7dcf1442e41c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7b92297858211a2ca889",
+      "target": "32182518ab73b9cb911e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7b92297858211a2ca889",
+      "target": "8b99a18d6752d71caed6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e89ec7f80e9f535c2550",
+      "target": "9ed6815d7dcf1442e41c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e89ec7f80e9f535c2550",
+      "target": "32182518ab73b9cb911e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e89ec7f80e9f535c2550",
+      "target": "8b99a18d6752d71caed6",
+      "type": "NoFilter"
+    }
+  ]
+}
