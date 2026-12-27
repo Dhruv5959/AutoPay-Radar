@@ -23,32 +23,136 @@ def sample(period=None):
         for i,(p,s) in enumerate([("P1","FAILED"),("P1","SUCCESS"),("P2","FAILED"),("P3","PENDING"),("P4","UNKNOWN")],1)],columns=f.ATTEMPTS)
 
 
-def review(period=None):
-    label="schedule" if period else "history"
-    example=sample(period)
+def matching_headers(columns, fields):
+    """Reuse the mapper's aliases, including normalized CSV and Excel headers."""
+    return {k:next((name for name in (k,*ALIASES[k]) if name in columns),"Skip")
+            for k in fields}
+
+
+def other_module(columns, period):
+    """Use distinctive field combinations. A shared date or amount alone is inconclusive."""
+    fields = {key for key,value in matching_headers(columns,ALIASES).items() if value!="Skip"}
+    business = {"attempt_id","status"}<=fields
+    schedule = set(f.EVENTS)<=fields or {"event_name","event_type"}<=set(columns)
+    if period and business and not set(f.EVENTS)<=fields:
+        return "history"
+    if not period and schedule and not set(f.REQUIRED_ATTEMPTS)<=fields:
+        return "safety"
+    return None
+
+
+def show_mismatch(app,target):
+    if target=="history":
+        st.warning("**This looks like Business Payment History.**  \n"
+                   "Past attempts and their outcomes cannot become scheduled events. "
+                   "Open Payment History Analysis and choose the file again.",icon=":material/swap_horiz:")
+        app.link("history","Open Payment History Analysis","import_history","secondary",":material/arrow_forward:")
+    else:
+        st.warning("**This looks like a Personal Payment Schedule.**  \n"
+                   "Open AutoPay Safety Check, select the matching month and year, then choose the file "
+                   "under Import a schedule. Nothing has been transferred.",icon=":material/swap_horiz:")
+        app.link("safety","Open AutoPay Safety Check","import_safety","secondary",":material/arrow_forward:")
+
+
+def templates(period):
+    label = "schedule" if period else "history"
+    example = sample(period)
+    required = f.EVENTS if period else f.REQUIRED_ATTEMPTS
     ui.title("Import Personal Payment Schedule" if period else "Import Business Payment History",
-             "Anonymous labels only · UTF-8 CSV or XLSX · One sheet · YYYY-MM-DD or DD/MM/YYYY",surface=True)
-    required = f.EVENTS if period else ["attempt_id","attempt_date","status"]
-    ui.note("Required columns · "+", ".join(required),
-            "Validation limit · 2 MiB, 5,000 rows, 20 columns. The uploader allows 3 MB before validation.")
+             (f"Plan income, debits and expenses for {date(*period,1):%B %Y}. Use one event per row."
+              if period else "Review past collections. Use one row per attempt, including retries."), surface=True)
+    detail = ("Event types · "+", ".join(f.TYPES) if period else
+              "Optional columns · "+", ".join(k for k in f.ATTEMPTS if k not in required))
+    st.html('<div class="import-fields"><div class="stack"><strong>Required columns</strong>'+
+            "".join(f"<span>{key}</span>" for key in required)+f'</div><div class="mini">{detail}</div></div>')
+    st.caption(f"UTF-8 CSV or one plain XLSX sheet · {f.MAX_BYTES//1024**2} MiB ({f.MAX_BYTES:,} bytes) · "
+               f"{f.MAX_ROWS:,} data rows · {f.MAX_COLS} columns · YYYY-MM-DD or DD/MM/YYYY")
+    def downloads(name,df):
+        with st.container(horizontal=True):
+            for ext,content in [("csv",f.csv_bytes(df)),("xlsx",f.workbook({"Template":df}))]:
+                st.download_button(name+" "+ext.upper(),content,f"{label}_{name}.{ext}",
+                                   icon=":material/download:",on_click="ignore")
+    downloads("Blank",example.iloc[:0])
     with st.expander("Blank and synthetic example templates"):
-        for name,df in [("Blank",example.iloc[:0]),("Example",example)]:
-            with st.container(horizontal=True):
-                for ext,content in [("csv",f.csv_bytes(df)),("xlsx",f.workbook({"Template":df}))]:
-                    st.download_button(name+" "+ext.upper(),content,f"{label}_{name}.{ext}",on_click="ignore")
-        ui.table(example,hide_index=True)
-    upload=st.file_uploader("Choose "+label+" file",type=["csv","xlsx"],key=f"upload_{label}_{S.get('epoch',0)}")
+        st.caption("Use a blank template above for your data or download a filled example below.")
+        downloads("Example",example)
+        ui.table(example,hide_index=True,width="stretch")
+
+
+def preview(data,valid,issues,dup,period,upload):
+    rejected=len(data)-len(valid)
+    checked=issues.loc[issues.Action.eq("Review"),"Row"].nunique()
+    ui.title("Validation preview",f"{upload.name} · All {len(data):,} rows · Scroll to inspect rows before confirming.")
+    ui.badges([(f"Uploaded {len(data):,}",ui.WHITE),(f"Accepted {len(valid):,}",ui.GREEN if len(valid) else ui.WHITE),
+               (f"Rejected {rejected:,}",ui.CORAL if rejected else ui.WHITE),
+               (f"Duplicate rows {dup:,}",ui.ORANGE if dup else ui.WHITE),
+               (f"Review {checked:,}",ui.ORANGE if checked else ui.WHITE)])
+    view=data.copy()
+    view.insert(0,"Row",range(2,len(view)+2))
+    flags=issues.groupby("Row").Action.first()
+    view.insert(1,"Check",view.Row.map(flags).fillna("Accepted"))
+    if not period and len(valid):
+        view.insert(2,"Mapped status",view.Row.map(valid.set_index("row").status).fillna("—"))
+    ui.table(view,hide_index=True,width="stretch",height=min(460,40+35*len(view)))
+    if period:
+        outside=issues.Reason.str.contains("Outside selected month",regex=False).sum()
+        if outside:
+            st.warning(f"{outside:,} of {len(data):,} rows fall outside {date(*period,1):%B %Y}. "
+                       "Choose the matching month and year above or use a schedule for the selected month.")
+    with st.expander("Field completeness"):
+        st.dataframe(data.ne("").mean().mul(100).round(2).rename("Complete %"))
+    if len(issues):
+        st.dataframe(issues,hide_index=True,width="stretch")
+        st.download_button("Download validation report",f.csv_bytes(issues),"validation.csv",on_click="ignore")
+    if valid.empty:
+        st.error("No rows passed validation. Correct the issues above before importing.")
+        return None
+    if rejected and not st.checkbox("I understand that rejected records will be excluded",
+                                    key=f"ack_{upload.file_id}_{period}"):
+        return None
+    st.caption(f"Confirm to replace the current schedule with {len(valid):,} accepted events." if period else
+               f"Confirm to analyse {len(valid):,} accepted attempts. Review flags stay included.")
+    return valid,not rejected
+
+
+def choose_file(label):
+    # Streamlit 1.51 reads the HTTP buffer at server start, then reads the picker
+    # limit when building the widget. Only lower that second value. Both pages
+    # and every session use the same cap. read_file independently checks bytes.
+    from streamlit import config
+    limit = f.MAX_BYTES // 1024**2
+    if config.get_option("server.maxUploadSize") > limit:
+        config.set_option("server.maxUploadSize",limit)
+    return st.file_uploader("Choose "+label+" file",type=["csv","xlsx"],key=f"upload_{label}_{S.get('epoch',0)}")
+
+
+def review(app,period=None):
+    label="schedule" if period else "history"
+    templates(period)
+    upload=choose_file(label)
     if upload is None:
         return None
     try:
         source=f.read_file(upload.name,upload.getvalue())
-        fields=f.EVENTS if period else f.ATTEMPTS
-        selected={}
+    except f.UploadError as exc:
+        target=other_module(exc.headers,period)
+        if target:
+            show_mismatch(app,target)
+        st.error(str(exc),icon=":material/error_outline:")
+        return None
+    target=other_module(source.columns,period)
+    if target:
+        st.caption(f"Found {len(source):,} data rows and {len(source.columns)} columns. Nothing imported.")
+        show_mismatch(app,target)
+        return None
+    fields=f.EVENTS if period else f.ATTEMPTS
+    defaults=matching_headers(source.columns,fields)
+    selected={}
+    try:
         with st.expander("Review column mapping"):
             options=["Skip",*source.columns]
             for k in fields:
-                chosen=next((a for a in [k,*ALIASES[k]] if a in source),"Skip")
-                actual=st.selectbox(k,options,index=options.index(chosen),key=f"map_{label}_{k}")
+                actual=st.selectbox(k,options,index=options.index(defaults[k]),key=f"map_{label}_{k}_{upload.file_id}")
                 if actual!="Skip":
                     if actual in selected:
                         raise ValueError("Assign each source column once.")
@@ -61,32 +165,20 @@ def review(period=None):
                 with st.expander("Map alternative statuses · unmapped values stay unknown"):
                     for i,status in enumerate(unknown[:20]):
                         st.text(status)
-                        mapping[status]=st.selectbox(f"Status mapping {i+1}",f.STATUSES,index=3)
+                        mapping[status]=st.selectbox(f"Status mapping {i+1}",f.STATUSES,index=3,key=f"status_{upload.file_id}_{i}")
                     if len(unknown)>20:
                         st.caption("Additional labels stay unknown. Standardise them in the template to map them.")
         valid,issues,dup=f.validate(data,period,mapping)
     except ValueError as exc:
-        st.error("**Check the "+label+" file**  \n"+str(exc),icon=":material/error_outline:")
+        st.error(f"**Check the {label} file · {len(source):,} rows**  \n{exc}",icon=":material/error_outline:")
+        st.caption("Review column mapping above or use the blank template for this page.")
         return None
-    ui.title("Validation preview","First 20 rows · Check mapping before accepting")
-    ui.table(data.head(20),hide_index=True,width="stretch")
-    checked=issues.loc[issues.Action.eq("Review"),"Row"].nunique()
-    st.write(f"Uploaded {len(data)} · Accepted {len(valid)} · Rejected {len(data)-len(valid)} · Duplicate rows {dup} · Review {checked}")
-    with st.expander("Field completeness"):
-        st.dataframe(data.ne("").mean().mul(100).round(2).rename("Complete %"))
-    if len(issues):
-        st.dataframe(issues,hide_index=True)
-        st.download_button("Download validation report",f.csv_bytes(issues),"validation.csv",on_click="ignore")
-    if valid.empty:
-        return None
-    if len(valid)<len(data) and not st.checkbox("I understand that rejected records will be excluded"):
-        return None
-    return valid,len(valid)==len(data)
+    return preview(data,valid,issues,dup,period,upload)
 
 
-def schedule_import(year,month,update):
-    reviewed=review((year,month))
-    if reviewed is not None and st.button("Replace schedule with accepted rows"):
+def schedule_import(app,year,month,update):
+    reviewed=review(app,(year,month))
+    if reviewed is not None and st.button("Replace schedule with accepted rows",type="primary"):
         rows=[dict(Day=r.date.day,Name=r.event_name,Amount=r.paise/100,Type=r.event_type,Category="Other")
               for r in reviewed[0].itertuples()]
         update(rows)
@@ -97,7 +189,7 @@ def history(app):
     app.header("Payment History Analysis","Review attempts, completed outcomes and repeated payment obligations.","For businesses")
     st.caption("Your inputs are processed by the application server. Avoid uploading sensitive personal or banking credentials.")
     with st.container(border=True):
-        reviewed=review()
+        reviewed=review(app)
     if reviewed is not None:
         complete=st.checkbox("I supplied the complete attempt history for each obligation")
         if st.button("Analyse accepted rows",type="primary"):

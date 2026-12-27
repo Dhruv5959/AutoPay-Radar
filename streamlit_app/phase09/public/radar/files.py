@@ -6,7 +6,6 @@ import zipfile
 from datetime import datetime,date
 from pathlib import Path
 from defusedxml import ElementTree
-from defusedxml.common import DefusedXmlException
 from openpyxl import load_workbook
 import xlsxwriter
 import pandas as pd
@@ -15,6 +14,7 @@ from .business import count
 
 ATTEMPTS="attempt_id payment_id attempt_date bank_name amount status decline_category attempt_number".split()
 EVENTS="event_date event_name event_type amount".split()
+REQUIRED_ATTEMPTS=["attempt_id","attempt_date","status"]
 MAX_BYTES=2*1024**2
 MAX_ROWS=5000
 MAX_COLS=20
@@ -39,7 +39,8 @@ def workbook(tables):
     options={"in_memory":True,"strings_to_formulas":False,"strings_to_urls":False,
              "default_date_format":"yyyy-mm-dd"}
     with xlsxwriter.Workbook(out,options) as book:
-        heading=book.add_format({"bg_color":"#11243D","font_color":"#65EAD9","bold":True})
+        bg,fg = ("#19191B","#FFFFFF") if list(tables)==["Template"] else ("#11243D","#65EAD9")
+        heading=book.add_format({"bg_color":bg,"font_color":fg,"bold":True})
         for name,df in tables.items():
             sheet=book.add_worksheet(name[:31])
             sheet.write_row(0,0,[safe(x) for x in df.columns],heading)
@@ -55,68 +56,113 @@ def workbook(tables):
     return out.getvalue()
 
 
+class UploadError(ValueError):
+    """User-safe diagnostics. Never expose exception details from file parsers."""
+
+    def __init__(self, message, headers=()):
+        super().__init__(message)
+        self.headers = headers
+
+
+def headers_of(row):
+    return [re.sub(r"[\s-]+", "_", str(x).strip().lower()) if x is not None else "" for x in row]
+
+
+def row_error(total, headers):
+    return UploadError(
+        f"Found {total:,} data rows. The limit is {MAX_ROWS:,} per file, excluding the header. "
+        "No rows were imported. Split the file into smaller files and keep retries for each payment together.",
+        headers,
+    )
+
+
 def xlsx_rows(data):
+    last_row = 0
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         entries=archive.infolist()
-        if len(entries)>100 or sum(x.file_size for x in entries)>12*1024**2:
-            raise ValueError("The expanded workbook exceeds the limit.")
+        expanded = sum(x.file_size for x in entries)
+        if len(entries)>100 or expanded>12*1024**2:
+            raise UploadError(f"Workbook contains {len(entries):,} parts and expands to {expanded:,} bytes. "
+                              "Limits are 100 parts and 12 MiB expanded.")
         names=archive.namelist()
         if len(set(names))!=len(names) or "xl/workbook.xml" not in names:
-            raise ValueError("Invalid workbook.")
+            raise UploadError("Invalid workbook. Save a fresh copy using the blank Excel template.")
         for item in entries:
             name=item.filename.lower()
             if item.flag_bits&1 or any(k in name for k in (".bin","vba","externallinks","embeddings","macrosheet","activex","connections.xml","querytables")):
-                raise ValueError("Remove encryption, active content and external connections.")
+                raise UploadError("Remove encryption, active content and external connections.")
             if name.endswith((".xml",".rels")):
                 blob=archive.read(item)
                 if b"macroenabled" in blob.lower():
-                    raise ValueError("Macro-enabled files are unsupported.")
+                    raise UploadError("Macro-enabled files are unsupported.")
                 for _,node in ElementTree.iterparse(io.BytesIO(blob),events=["end"]):
                     tag=node.tag.rsplit("}",1)[-1]
                     if tag in {"f","externalReference","definedName","formula"} or node.get("TargetMode","").lower()=="external":
-                        raise ValueError("Use plain cells without formulas, named ranges or external links.")
-                    if tag=="row" and int(node.get("r","0"))>MAX_ROWS+1:
-                        raise ValueError("Too many worksheet rows.")
+                        raise UploadError("Use plain cells without formulas, named ranges or external links.")
+                    if tag=="row":
+                        # Include gaps exactly as the worksheet reader does. Never expand a sparse sheet here.
+                        last_row=max(last_row,int(node.get("r","0")))
                     node.clear()
     book=load_workbook(io.BytesIO(data),read_only=True,data_only=False,keep_links=False)
     try:
         if len(book.sheetnames)!=1:
-            raise ValueError("Provide one worksheet.")
+            raise UploadError(f"Found {len(book.sheetnames)} sheets. Use exactly one worksheet.")
         sheet=book.active
         sheet.reset_dimensions()
+        if last_row>MAX_ROWS+1:
+            first = next(sheet.iter_rows(max_row=1, max_col=MAX_COLS, values_only=True), ())
+            raise row_error(last_row-1, headers_of(first))
         for row in sheet.iter_rows():
             if any(cell.data_type in ("f","e") for cell in row):
-                raise ValueError("Remove formulas or Excel errors.")
+                raise UploadError("Remove formulas or Excel errors.")
             yield [cell.value for cell in row]
     finally:
         book.close()
 
 
 def read_file(filename,data):
-    if not data or len(data)>MAX_BYTES:
-        raise ValueError("Choose a nonempty file up to 2 MiB.")
+    if not data:
+        raise UploadError("The file is empty. Add a header and at least one data row.")
+    if len(data)>MAX_BYTES:
+        raise UploadError(f"File size is {len(data):,} bytes. The limit is {MAX_BYTES:,} bytes (2 MiB).")
     ext=Path(filename).suffix.lower()
     if ext not in (".csv",".xlsx") or (ext==".xlsx")!=data.startswith(b"PK\x03\x04"):
-        raise ValueError("Choose a UTF-8 CSV or a genuine XLSX workbook.")
+        raise UploadError("Choose a UTF-8 CSV or a genuine XLSX workbook.")
+    rows=[]
     try:
         source=xlsx_rows(data) if ext==".xlsx" else csv.reader(io.StringIO(data.decode("utf-8-sig")),strict=True)
-        rows=[]
-        for row in source:
-            if len(rows)>MAX_ROWS or len(row)>MAX_COLS:
-                raise ValueError("Maximum 5,000 records and 20 columns.")
+        for position,row in enumerate(source,1):
+            if position>MAX_ROWS+1:
+                # Count only. No over-limit data reaches validation or the preview.
+                raise row_error(position-1+sum(1 for _ in source), headers_of(rows[0]))
+            if len(row)>MAX_COLS:
+                raise UploadError(f"Row {position:,} has {len(row):,} columns. The limit is {MAX_COLS}.")
             values=["" if x is None else str(x).strip() for x in row]
-            if any(len(x)>160 or re.search(r"[\x00-\x1f]",x) or x.startswith("=") for x in values):
-                raise ValueError("Remove formulas, control characters or cells over 160 characters.")
+            for col,x in enumerate(values,1):
+                where=f"Row {position:,}, column {col}"
+                if x.startswith("="):
+                    raise UploadError(f"{where} contains a formula. Use plain values.")
+                if re.search(r"[\x00-\x1f]",x):
+                    raise UploadError(f"{where} contains a control character. Use plain text.")
+                if len(x)>160:
+                    raise UploadError(f"{where} contains {len(x):,} characters. The limit is 160.")
             rows.append(values)
+    except UploadError:
+        raise
+    except UnicodeDecodeError:
+        raise UploadError("Save the CSV with UTF-8 encoding and try again.") from None
+    except csv.Error:
+        raise UploadError(f"Cannot read CSV row {len(rows)+1:,}. Check quotation marks and field lengths.") from None
     except Exception:
-        raise ValueError("Check the file format and size. Use one plain, unprotected sheet without formulas, links or macros.") from None
+        raise UploadError("Cannot read this file. Use a UTF-8 CSV or one plain, unprotected XLSX worksheet.") from None
     if len(rows)<2 or len(rows[0])<2:
-        raise ValueError("Supply a header and at least one row.")
-    names=[re.sub(r"[\s-]+","_",x.lower()) for x in rows[0]]
+        raise UploadError(f"Found {max(0,len(rows)-1):,} data rows. Supply a header with at least two columns and one or more rows.")
+    names=headers_of(rows[0])
     if "" in names or len(set(names))!=len(names):
-        raise ValueError("Use distinct nonempty headers.")
-    if any(len(r)>len(names) or (ext==".csv" and len(r)!=len(names)) for r in rows[1:]):
-        raise ValueError("Row length differs from the header.")
+        raise UploadError("Use distinct nonempty headers. Check for repeated names, spaces and hyphens.")
+    for position,row in enumerate(rows[1:],2):
+        if len(row)>len(names) or (ext==".csv" and len(row)!=len(names)):
+            raise UploadError(f"Row {position:,} has {len(row)} columns. The header has {len(names)}.")
     return pd.DataFrame([row+[""]*(len(names)-len(row)) for row in rows[1:]],columns=names)
 
 
@@ -132,7 +178,7 @@ def parse_date(value):
 
 
 def validate(frame,period=None,mapping=None):
-    required=EVENTS if period else ["attempt_id","attempt_date","status"]
+    required=EVENTS if period else REQUIRED_ATTEMPTS
     fields=EVENTS if period else ATTEMPTS
     if not set(required)<=set(frame.columns):
         raise ValueError("Missing columns · "+", ".join(k for k in required if k not in frame.columns))

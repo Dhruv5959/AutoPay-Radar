@@ -26,7 +26,7 @@ def update(rows):
     S.pop("trial",None)
 
 
-def schedule_form():
+def schedule_form(app):
     from .imports import schedule_import
     today=date.today()
     version=S.get("event_version",0)
@@ -50,8 +50,8 @@ def schedule_form():
                 update([])
                 st.rerun()
     setup.caption("Your inputs are processed by the application server. Avoid uploading sensitive personal or banking credentials.")
-    with setup.expander("Import a schedule · CSV or Excel"):
-        schedule_import(year,month,update)
+    with st.expander("Import a schedule · CSV or Excel"):
+        schedule_import(app,year,month,update)
     current=S.get("events",[])
     with events,ui.block("Income, automatic payments and expenses","Days beyond month end move to the last day. Edit any cell or select rows to delete."):
         if f"events{version}" not in S:
@@ -82,7 +82,7 @@ def schedule_form():
 
 def safety(app):
     app.header("AutoPay Safety Check","Find the first point when your planned payments could exceed your balance.","For individuals")
-    rows=schedule_form()
+    rows=schedule_form(app)
     year,month,opening,first=S.settings
     if st.button("Run safety check",type="primary"):
         try:

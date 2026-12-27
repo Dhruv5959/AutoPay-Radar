@@ -32,6 +32,7 @@ gatherUsageStats=false
 enableStaticServing=true
 headless=true
 address="127.0.0.1"
+# The HTTP request includes multipart overhead. The picker and parser cap the file at 2 MiB.
 maxUploadSize=3
 [client]
 showErrorDetails="none"
