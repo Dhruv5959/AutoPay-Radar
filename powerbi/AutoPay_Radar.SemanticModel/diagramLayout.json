@@ -137,6 +137,19 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2790.9599271804736,
+            "y": 229.04354838268182
+          },
+          "nodeIndex": "ReleaseGovernance",
+          "nodeLineageTag": "c01c1579-f1db-5a5d-b822-aa66ec1b8c50",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

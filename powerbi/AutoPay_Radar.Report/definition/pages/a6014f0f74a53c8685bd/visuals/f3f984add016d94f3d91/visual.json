@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Approval Increased'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Banks increasing'"
+                  "Value": "'Approval Increased'"
                 }
               }
             },
@@ -178,7 +191,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Banks Recording an Increase"
+                  "Property": "Card Banks Recording an Increase"
                 }
               },
-              "queryRef": "Radar Measures.Banks Recording an Increase",
-              "nativeQueryRef": "Banks Recording an Increase",
-              "displayName": "Banks Recording an Increase"
+              "queryRef": "Radar Measures.Card Banks Recording an Increase",
+              "nativeQueryRef": "Card Banks Recording an Increase",
+              "displayName": "Card Banks Recording an Increase"
             }
           ]
         }

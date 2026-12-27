@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Context'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -116,7 +129,25 @@
               {
                 "textRuns": [
                   {
-                    "value": "Eligible bank-months   /   Movement cards compare the latest valid matched pair. Fixed investigations ignore slicers.",
+                    "value": "●  Business decline     ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#FBBF24",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "●  Technical decline     ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#F87171",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "   ·   Unweighted rates      |      Gaps show unavailable months",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "11pt",

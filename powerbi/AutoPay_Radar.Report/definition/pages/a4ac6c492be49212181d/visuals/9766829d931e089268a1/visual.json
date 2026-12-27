@@ -4,7 +4,7 @@
   "position": {
     "x": 188,
     "y": 12,
-    "width": 1200,
+    "width": 680,
     "height": 64,
     "z": 2000,
     "tabOrder": 2000
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Detail title'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -116,7 +129,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Bank detail   /   Eligible reporting history",
+                    "value": "Bank Performance History",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "24pt",

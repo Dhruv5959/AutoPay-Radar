@@ -3,11 +3,11 @@
   "name": "0f6c9a47e314fd285a3b",
   "position": {
     "x": 24,
-    "y": 602,
+    "y": 582,
     "width": 1552,
-    "height": 274,
-    "z": 5000,
-    "tabOrder": 5000
+    "height": 294,
+    "z": 6000,
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "tableEx",
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly Rate Comparison'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Month-by-month review'"
+                  "Value": "'Monthly Rate Comparison'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -176,7 +189,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
                 }
               }
             },
@@ -191,6 +204,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -247,7 +267,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
                 }
               }
             },
@@ -311,6 +331,92 @@
             }
           }
         }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "180D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Date.month_start"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "200D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Average Approval Rate"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "280D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Average Business Decline Rate"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "280D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Average Technical Decline Rate"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "240D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Previous Month Approval"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "304D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.MoM Approval Change in pp"
+          }
+        }
       ]
     },
     "query": {
@@ -325,12 +431,12 @@
                       "Entity": "Dim_Date"
                     }
                   },
-                  "Property": "year_month"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "Dim_Date.year_month",
-              "nativeQueryRef": "year_month",
-              "displayName": "Reporting month"
+              "queryRef": "Dim_Date.month_start",
+              "nativeQueryRef": "month_start",
+              "displayName": "Month"
             },
             {
               "field": {
@@ -345,7 +451,7 @@
               },
               "queryRef": "Radar Measures.Average Approval Rate",
               "nativeQueryRef": "Average Approval Rate",
-              "displayName": "Average Approval Rate"
+              "displayName": "Approval"
             },
             {
               "field": {
@@ -360,7 +466,7 @@
               },
               "queryRef": "Radar Measures.Average Business Decline Rate",
               "nativeQueryRef": "Average Business Decline Rate",
-              "displayName": "Average Business Decline Rate"
+              "displayName": "Business decline"
             },
             {
               "field": {
@@ -375,7 +481,7 @@
               },
               "queryRef": "Radar Measures.Average Technical Decline Rate",
               "nativeQueryRef": "Average Technical Decline Rate",
-              "displayName": "Average Technical Decline Rate"
+              "displayName": "Technical decline"
             },
             {
               "field": {
@@ -390,7 +496,7 @@
               },
               "queryRef": "Radar Measures.Previous Month Approval",
               "nativeQueryRef": "Previous Month Approval",
-              "displayName": "Previous Month Approval"
+              "displayName": "Prior approval"
             },
             {
               "field": {
@@ -405,7 +511,7 @@
               },
               "queryRef": "Radar Measures.MoM Approval Change in pp",
               "nativeQueryRef": "MoM Approval Change in pp",
-              "displayName": "MoM Approval Change in pp"
+              "displayName": "Approval change"
             }
           ]
         }
@@ -420,7 +526,7 @@
                     "Entity": "Dim_Date"
                   }
                 },
-                "Property": "year_month"
+                "Property": "month_start"
               }
             },
             "direction": "Ascending"

@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top 10 Banks by Approval Rate'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 10   /   Average approval'"
+                  "Value": "'Top 10 Banks by Approval Rate'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -159,7 +172,7 @@
             "type": {
               "expr": {
                 "Literal": {
-                  "Value": "'ReportPage'"
+                  "Value": "'Canvas'"
                 }
               }
             },
@@ -220,6 +233,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "60D"
                 }
               }
             },

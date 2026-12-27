@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "6a462d9555cc546bb5e3",
   "position": {
-    "x": 660,
-    "y": 95,
-    "width": 914,
-    "height": 62,
+    "x": 654,
+    "y": 93,
+    "width": 922,
+    "height": 68,
     "z": 11000,
     "tabOrder": 11000
   },
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Context'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -116,12 +129,39 @@
               {
                 "textRuns": [
                   {
-                    "value": "Expanded panel   /   Peer means ignore bank selections. SD needs two observed months. Priority = weak and inconsistent.",
+                    "value": "●  Strong and Consistent     ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "11pt",
-                      "color": "#CBD5E1",
-                      "fontWeight": "normal"
+                      "color": "#34D399",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "●  Strong but Inconsistent     ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#FDE047",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "●  Consistently Underperforming     ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#FB923C",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "●  Weak and Inconsistent     ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#F87171",
+                      "fontWeight": "bold"
                     }
                   }
                 ]

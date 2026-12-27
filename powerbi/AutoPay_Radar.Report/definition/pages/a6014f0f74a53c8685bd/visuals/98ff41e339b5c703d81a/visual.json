@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Changing List vs Matched Banks'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Population bias   /   All banks'"
+                  "Value": "'Changing List vs Matched Banks'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -196,10 +209,10 @@
                 }
               }
             },
-            "showAxisTitle": {
+            "axisType": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "'Scalar'"
                 }
               }
             },
@@ -218,6 +231,13 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -344,11 +364,11 @@
                       "Entity": "Dim_Date"
                     }
                   },
-                  "Property": "year_month"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "Dim_Date.year_month",
-              "nativeQueryRef": "year_month",
+              "queryRef": "Dim_Date.month_start",
+              "nativeQueryRef": "month_start",
               "displayName": "Reporting month",
               "active": true
             }
@@ -399,7 +419,7 @@
                     "Entity": "Dim_Date"
                   }
                 },
-                "Property": "year_month"
+                "Property": "month_start"
               }
             },
             "direction": "Ascending"

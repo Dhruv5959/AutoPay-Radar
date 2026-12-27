@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Avg. Approval Rate'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Average approval'"
+                  "Value": "'Avg. Approval Rate'"
                 }
               }
             },
@@ -178,7 +191,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Average Approval Rate"
+                  "Property": "Card Average Approval Rate"
                 }
               },
-              "queryRef": "Radar Measures.Average Approval Rate",
-              "nativeQueryRef": "Average Approval Rate",
-              "displayName": "Average Approval Rate"
+              "queryRef": "Radar Measures.Card Average Approval Rate",
+              "nativeQueryRef": "Card Average Approval Rate",
+              "displayName": "Card Average Approval Rate"
             }
           ]
         }

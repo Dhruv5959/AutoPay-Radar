@@ -3,11 +3,11 @@
   "name": "8c053bd64acf1ef2a229",
   "position": {
     "x": 8,
-    "y": 8,
-    "width": 200,
-    "height": 104,
-    "z": 1000,
-    "tabOrder": 1000
+    "y": 64,
+    "width": 221,
+    "height": 101,
+    "z": 2000,
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "card",
@@ -88,6 +88,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Mean approval'"
                 }
               }
             }
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Average Approval Rate"
+                  "Property": "Card Average Approval Rate"
                 }
               },
-              "queryRef": "Radar Measures.Average Approval Rate",
-              "nativeQueryRef": "Average Approval Rate",
-              "displayName": "Average Approval Rate"
+              "queryRef": "Radar Measures.Card Average Approval Rate",
+              "nativeQueryRef": "Card Average Approval Rate",
+              "displayName": "Card Average Approval Rate"
             }
           ]
         }

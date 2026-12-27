@@ -23,11 +23,11 @@
                       "Entity": "Dim_Date"
                     }
                   },
-                  "Property": "year_month"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "Dim_Date.year_month",
-              "nativeQueryRef": "year_month",
+              "queryRef": "Dim_Date.month_start",
+              "nativeQueryRef": "month_start",
               "active": true,
               "displayName": "Reporting month"
             }
@@ -227,6 +227,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Reporting period'"
                 }
               }
             }

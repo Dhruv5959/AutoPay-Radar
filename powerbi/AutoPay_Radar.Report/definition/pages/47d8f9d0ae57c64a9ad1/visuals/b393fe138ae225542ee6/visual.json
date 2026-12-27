@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Eligible Banks'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Eligible banks'"
+                  "Value": "'Eligible Banks'"
                 }
               }
             },
@@ -178,7 +191,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Eligible Banks"
+                  "Property": "Card Eligible Banks"
                 }
               },
-              "queryRef": "Radar Measures.Eligible Banks",
-              "nativeQueryRef": "Eligible Banks",
-              "displayName": "Eligible Banks"
+              "queryRef": "Radar Measures.Card Eligible Banks",
+              "nativeQueryRef": "Card Eligible Banks",
+              "displayName": "Card Eligible Banks"
             }
           ]
         }

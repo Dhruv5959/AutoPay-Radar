@@ -3,11 +3,11 @@
   "name": "3ae85e5f50ca15d64909",
   "position": {
     "x": 8,
-    "y": 119,
-    "width": 200,
-    "height": 104,
-    "z": 3000,
-    "tabOrder": 3000
+    "y": 173,
+    "width": 221,
+    "height": 101,
+    "z": 4000,
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "card",
@@ -88,6 +88,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Peer reference'"
                 }
               }
             }
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Peer Approval Benchmark"
+                  "Property": "Card Peer Approval Benchmark"
                 }
               },
-              "queryRef": "Radar Measures.Peer Approval Benchmark",
-              "nativeQueryRef": "Peer Approval Benchmark",
-              "displayName": "Peer Approval Benchmark"
+              "queryRef": "Radar Measures.Card Peer Approval Benchmark",
+              "nativeQueryRef": "Card Peer Approval Benchmark",
+              "displayName": "Card Peer Approval Benchmark"
             }
           ]
         }

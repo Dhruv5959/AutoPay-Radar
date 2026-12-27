@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Priority Review'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Priority review'"
+                  "Value": "'Priority Review'"
                 }
               }
             },
@@ -140,6 +153,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'b77d7c7d99b4a5bb8548'"
                 }
               }
             }
@@ -178,7 +218,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +265,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Banks Under Investigation"
+                  "Property": "Card Banks Under Investigation"
                 }
               },
-              "queryRef": "Radar Measures.Banks Under Investigation",
-              "nativeQueryRef": "Banks Under Investigation",
-              "displayName": "Banks Under Investigation"
+              "queryRef": "Radar Measures.Card Banks Under Investigation",
+              "nativeQueryRef": "Card Banks Under Investigation",
+              "displayName": "Card Banks Under Investigation"
             }
           ]
         }

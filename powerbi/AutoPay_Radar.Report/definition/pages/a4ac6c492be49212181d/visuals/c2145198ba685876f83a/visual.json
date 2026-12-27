@@ -1,151 +1,574 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "c2145198ba685876f83a",
   "position": {
     "x": 24,
-    "y": 258,
+    "y": 240,
+    "z": 5000,
+    "height": 328,
     "width": 1552,
-    "height": 330,
-    "z": 4000,
-    "tabOrder": 4000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "lineChart",
-    "visualContainerObjects": {
-      "background": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1E293B'"
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
                     }
-                  }
+                  },
+                  "Property": "month_start"
                 }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
-                }
-              }
+              },
+              "queryRef": "Dim_Date.month_start",
+              "nativeQueryRef": "month_start",
+              "active": true,
+              "displayName": "Reporting month"
             }
-          }
-        }
-      ],
-      "border": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#334155'"
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
                     }
-                  }
+                  },
+                  "Property": "Calendar Anchor"
                 }
-              }
-            },
-            "radius": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
+              },
+              "queryRef": "Radar Measures.Calendar Anchor",
+              "nativeQueryRef": "Calendar Anchor",
+              "displayName": "Availability"
             }
-          }
-        }
-      ],
-      "visualHeader": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Eligible monthly outcomes'"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F8FAFC'"
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
                     }
-                  }
+                  },
+                  "Property": "Approval run 1"
                 }
-              }
+              },
+              "queryRef": "Radar Measures.Approval run 1",
+              "nativeQueryRef": "Approval run 1",
+              "displayName": "Approval"
             },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "13D"
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 2"
                 }
-              }
+              },
+              "queryRef": "Radar Measures.Approval run 2",
+              "nativeQueryRef": "Approval run 2",
+              "displayName": "Approval"
             },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI Semibold'"
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 3"
                 }
-              }
+              },
+              "queryRef": "Radar Measures.Approval run 3",
+              "nativeQueryRef": "Approval run 3",
+              "displayName": "Approval"
             },
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 4"
                 }
-              }
+              },
+              "queryRef": "Radar Measures.Approval run 4",
+              "nativeQueryRef": "Approval run 4",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 5"
+                }
+              },
+              "queryRef": "Radar Measures.Approval run 5",
+              "nativeQueryRef": "Approval run 5",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 6"
+                }
+              },
+              "queryRef": "Radar Measures.Approval run 6",
+              "nativeQueryRef": "Approval run 6",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 7"
+                }
+              },
+              "queryRef": "Radar Measures.Approval run 7",
+              "nativeQueryRef": "Approval run 7",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 8"
+                }
+              },
+              "queryRef": "Radar Measures.Approval run 8",
+              "nativeQueryRef": "Approval run 8",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 9"
+                }
+              },
+              "queryRef": "Radar Measures.Approval run 9",
+              "nativeQueryRef": "Approval run 9",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 10"
+                }
+              },
+              "queryRef": "Radar Measures.Approval run 10",
+              "nativeQueryRef": "Approval run 10",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval run 11"
+                }
+              },
+              "queryRef": "Radar Measures.Approval run 11",
+              "nativeQueryRef": "Approval run 11",
+              "displayName": "Approval"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 1"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 1",
+              "nativeQueryRef": "BD run 1",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 2"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 2",
+              "nativeQueryRef": "BD run 2",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 3"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 3",
+              "nativeQueryRef": "BD run 3",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 4"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 4",
+              "nativeQueryRef": "BD run 4",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 5"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 5",
+              "nativeQueryRef": "BD run 5",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 6"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 6",
+              "nativeQueryRef": "BD run 6",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 7"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 7",
+              "nativeQueryRef": "BD run 7",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 8"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 8",
+              "nativeQueryRef": "BD run 8",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 9"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 9",
+              "nativeQueryRef": "BD run 9",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 10"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 10",
+              "nativeQueryRef": "BD run 10",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "BD run 11"
+                }
+              },
+              "queryRef": "Radar Measures.BD run 11",
+              "nativeQueryRef": "BD run 11",
+              "displayName": "BD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 1"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 1",
+              "nativeQueryRef": "TD run 1",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 2"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 2",
+              "nativeQueryRef": "TD run 2",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 3"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 3",
+              "nativeQueryRef": "TD run 3",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 4"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 4",
+              "nativeQueryRef": "TD run 4",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 5"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 5",
+              "nativeQueryRef": "TD run 5",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 6"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 6",
+              "nativeQueryRef": "TD run 6",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 7"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 7",
+              "nativeQueryRef": "TD run 7",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 8"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 8",
+              "nativeQueryRef": "TD run 8",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 9"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 9",
+              "nativeQueryRef": "TD run 9",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 10"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 10",
+              "nativeQueryRef": "TD run 10",
+              "displayName": "TD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "TD run 11"
+                }
+              },
+              "queryRef": "Radar Measures.TD run 11",
+              "nativeQueryRef": "TD run 11",
+              "displayName": "TD"
             }
-          }
+          ]
         }
-      ]
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Dim_Date"
+                  }
+                },
+                "Property": "month_start"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
     },
     "objects": {
       "legend": [
@@ -199,7 +622,7 @@
             "axisType": {
               "expr": {
                 "Literal": {
-                  "Value": "'Categorical'"
+                  "Value": "'Scalar'"
                 }
               }
             },
@@ -385,6 +808,114 @@
                 "color": {
                   "expr": {
                     "Literal": {
+                      "Value": "'#2DD4BF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval run 6"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2DD4BF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval run 7"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2DD4BF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval run 8"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2DD4BF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval run 9"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2DD4BF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval run 10"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2DD4BF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval run 11"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
                       "Value": "'#FBBF24'"
                     }
                   }
@@ -466,6 +997,114 @@
           },
           "selector": {
             "metadata": "Radar Measures.BD run 5"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FBBF24'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.BD run 6"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FBBF24'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.BD run 7"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FBBF24'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.BD run 8"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FBBF24'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.BD run 9"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FBBF24'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.BD run 10"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FBBF24'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.BD run 11"
           }
         },
         {
@@ -557,6 +1196,114 @@
           "selector": {
             "metadata": "Radar Measures.TD run 5"
           }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F87171'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.TD run 6"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F87171'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.TD run 7"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F87171'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.TD run 8"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F87171'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.TD run 9"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F87171'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.TD run 10"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F87171'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.TD run 11"
+          }
         }
       ],
       "labels": [
@@ -600,295 +1347,154 @@
         }
       ]
     },
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Dim_Date"
-                    }
-                  },
-                  "Property": "year_month"
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
-              },
-              "queryRef": "Dim_Date.year_month",
-              "nativeQueryRef": "year_month",
-              "displayName": "Reporting month",
-              "active": true
-            }
-          ],
-          "showAll": true
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "Approval run 1"
-                }
-              },
-              "queryRef": "Radar Measures.Approval run 1",
-              "nativeQueryRef": "Approval run 1",
-              "displayName": "Approval run 1"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "Approval run 2"
-                }
-              },
-              "queryRef": "Radar Measures.Approval run 2",
-              "nativeQueryRef": "Approval run 2",
-              "displayName": "Approval run 2"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "Approval run 3"
-                }
-              },
-              "queryRef": "Radar Measures.Approval run 3",
-              "nativeQueryRef": "Approval run 3",
-              "displayName": "Approval run 3"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "Approval run 4"
-                }
-              },
-              "queryRef": "Radar Measures.Approval run 4",
-              "nativeQueryRef": "Approval run 4",
-              "displayName": "Approval run 4"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "Approval run 5"
-                }
-              },
-              "queryRef": "Radar Measures.Approval run 5",
-              "nativeQueryRef": "Approval run 5",
-              "displayName": "Approval run 5"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "BD run 1"
-                }
-              },
-              "queryRef": "Radar Measures.BD run 1",
-              "nativeQueryRef": "BD run 1",
-              "displayName": "BD run 1"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "BD run 2"
-                }
-              },
-              "queryRef": "Radar Measures.BD run 2",
-              "nativeQueryRef": "BD run 2",
-              "displayName": "BD run 2"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "BD run 3"
-                }
-              },
-              "queryRef": "Radar Measures.BD run 3",
-              "nativeQueryRef": "BD run 3",
-              "displayName": "BD run 3"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "BD run 4"
-                }
-              },
-              "queryRef": "Radar Measures.BD run 4",
-              "nativeQueryRef": "BD run 4",
-              "displayName": "BD run 4"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "BD run 5"
-                }
-              },
-              "queryRef": "Radar Measures.BD run 5",
-              "nativeQueryRef": "BD run 5",
-              "displayName": "BD run 5"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "TD run 1"
-                }
-              },
-              "queryRef": "Radar Measures.TD run 1",
-              "nativeQueryRef": "TD run 1",
-              "displayName": "TD run 1"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "TD run 2"
-                }
-              },
-              "queryRef": "Radar Measures.TD run 2",
-              "nativeQueryRef": "TD run 2",
-              "displayName": "TD run 2"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "TD run 3"
-                }
-              },
-              "queryRef": "Radar Measures.TD run 3",
-              "nativeQueryRef": "TD run 3",
-              "displayName": "TD run 3"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "TD run 4"
-                }
-              },
-              "queryRef": "Radar Measures.TD run 4",
-              "nativeQueryRef": "TD run 4",
-              "displayName": "TD run 4"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "TD run 5"
-                }
-              },
-              "queryRef": "Radar Measures.TD run 5",
-              "nativeQueryRef": "TD run 5",
-              "displayName": "TD run 5"
-            }
-          ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Radar Measures"
-                    }
-                  },
-                  "Property": "Calendar Anchor"
-                }
-              },
-              "queryRef": "Radar Measures.Calendar Anchor",
-              "nativeQueryRef": "Calendar Anchor",
-              "displayName": "Availability"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Dim_Date"
-                  }
-                },
-                "Property": "year_month"
               }
             },
-            "direction": "Ascending"
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1E293B'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
           }
-        ]
-      }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#334155'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly Rates'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly Rates'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F8FAFC'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

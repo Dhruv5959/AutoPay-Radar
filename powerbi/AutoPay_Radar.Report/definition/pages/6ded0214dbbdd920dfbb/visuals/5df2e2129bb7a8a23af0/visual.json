@@ -23,11 +23,11 @@
                       "Entity": "QualityCoverage"
                     }
                   },
-                  "Property": "filename_month"
+                  "Property": "File period"
                 }
               },
-              "queryRef": "QualityCoverage.filename_month",
-              "nativeQueryRef": "filename_month",
+              "queryRef": "QualityCoverage.File period",
+              "nativeQueryRef": "File period",
               "active": true,
               "displayName": "File month"
             }
@@ -227,6 +227,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'File period'"
                 }
               }
             }

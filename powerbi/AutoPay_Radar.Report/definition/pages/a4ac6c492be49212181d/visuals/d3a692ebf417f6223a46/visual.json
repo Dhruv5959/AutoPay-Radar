@@ -5,9 +5,9 @@
     "x": 24,
     "y": 92,
     "width": 1552,
-    "height": 152,
-    "z": 3000,
-    "tabOrder": 3000
+    "height": 134,
+    "z": 4000,
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "tableEx",
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Selected Bank'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Selected bank   /   Expanded-peer statistics need a complete history'"
+                  "Value": "'Selected Bank'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -176,7 +189,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
                 }
               }
             },
@@ -191,6 +204,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -247,7 +267,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "11D"
                 }
               }
             },
@@ -311,6 +331,120 @@
             }
           }
         }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "290D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Bank.bank_name"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "126D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Average Approval Rate"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "104D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Eligible Months"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "178D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Average Business Decline Rate"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "180D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Average Technical Decline Rate"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "142D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval Volatility"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "144D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Performance Gap"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "336D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Performance Quadrant"
+          }
+        }
       ]
     },
     "query": {
@@ -345,7 +479,7 @@
               },
               "queryRef": "Radar Measures.Average Approval Rate",
               "nativeQueryRef": "Average Approval Rate",
-              "displayName": "Average Approval Rate"
+              "displayName": "Approval"
             },
             {
               "field": {
@@ -360,7 +494,7 @@
               },
               "queryRef": "Radar Measures.Eligible Months",
               "nativeQueryRef": "Eligible Months",
-              "displayName": "Eligible Months"
+              "displayName": "Months"
             },
             {
               "field": {
@@ -375,7 +509,7 @@
               },
               "queryRef": "Radar Measures.Average Business Decline Rate",
               "nativeQueryRef": "Average Business Decline Rate",
-              "displayName": "Average Business Decline Rate"
+              "displayName": "Business decline"
             },
             {
               "field": {
@@ -390,7 +524,7 @@
               },
               "queryRef": "Radar Measures.Average Technical Decline Rate",
               "nativeQueryRef": "Average Technical Decline Rate",
-              "displayName": "Average Technical Decline Rate"
+              "displayName": "Technical decline"
             },
             {
               "field": {
@@ -405,7 +539,7 @@
               },
               "queryRef": "Radar Measures.Approval Volatility",
               "nativeQueryRef": "Approval Volatility",
-              "displayName": "SD (pp)"
+              "displayName": "Volatility"
             },
             {
               "field": {
@@ -420,7 +554,7 @@
               },
               "queryRef": "Radar Measures.Performance Gap",
               "nativeQueryRef": "Performance Gap",
-              "displayName": "Gap"
+              "displayName": "Peer gap"
             },
             {
               "field": {

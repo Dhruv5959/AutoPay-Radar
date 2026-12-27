@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Interpretation'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -116,7 +129,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Original 39 vs expanded 34   /   Reporting comparability remains open. The April–May movement does not establish an operational cause.",
+                    "value": "The increase appears in both cohorts. Reporting comparability remains under review. No operational cause has been established.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "11pt",

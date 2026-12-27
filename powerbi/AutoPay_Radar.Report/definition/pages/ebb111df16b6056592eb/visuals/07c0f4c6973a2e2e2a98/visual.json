@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Balanced Banks'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Balanced banks'"
+                  "Value": "'Balanced Banks'"
                 }
               }
             },
@@ -140,6 +153,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'b77d7c7d99b4a5bb8548'"
                 }
               }
             }
@@ -178,7 +218,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +265,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Balanced Banks"
+                  "Property": "Card Balanced Banks"
                 }
               },
-              "queryRef": "Radar Measures.Balanced Banks",
-              "nativeQueryRef": "Balanced Banks",
-              "displayName": "Balanced Banks"
+              "queryRef": "Radar Measures.Card Balanced Banks",
+              "nativeQueryRef": "Card Balanced Banks",
+              "displayName": "Card Balanced Banks"
             }
           ]
         }

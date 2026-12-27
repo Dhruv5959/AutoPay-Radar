@@ -3,11 +3,11 @@
   "name": "c65e5e162843f45f3678",
   "position": {
     "x": 8,
-    "y": 230,
-    "width": 408,
-    "height": 82,
-    "z": 5000,
-    "tabOrder": 5000
+    "y": 391,
+    "width": 450,
+    "height": 86,
+    "z": 8000,
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "card",
@@ -88,6 +88,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Expanded group'"
                 }
               }
             }
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Performance Quadrant"
+                  "Property": "Card Performance Quadrant"
                 }
               },
-              "queryRef": "Radar Measures.Performance Quadrant",
-              "nativeQueryRef": "Performance Quadrant",
-              "displayName": "Classification"
+              "queryRef": "Radar Measures.Card Performance Quadrant",
+              "nativeQueryRef": "Card Performance Quadrant",
+              "displayName": "Card Performance Quadrant"
             }
           ]
         }

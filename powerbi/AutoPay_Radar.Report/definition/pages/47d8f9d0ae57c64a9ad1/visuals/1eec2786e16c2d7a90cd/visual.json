@@ -62,7 +62,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cohort  /  default all eligible'"
+                  "Value": "'Cohort  ·  Default is all eligible'"
                 }
               }
             },
@@ -227,6 +227,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cohort'"
                 }
               }
             }

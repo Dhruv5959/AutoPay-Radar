@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Business Decline Rate'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Business decline'"
+                  "Value": "'Business Decline Rate'"
                 }
               }
             },
@@ -178,7 +191,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Average Business Decline Rate"
+                  "Property": "Card Average Business Decline Rate"
                 }
               },
-              "queryRef": "Radar Measures.Average Business Decline Rate",
-              "nativeQueryRef": "Average Business Decline Rate",
-              "displayName": "Average Business Decline Rate"
+              "queryRef": "Radar Measures.Card Average Business Decline Rate",
+              "nativeQueryRef": "Card Average Business Decline Rate",
+              "displayName": "Card Average Business Decline Rate"
             }
           ]
         }

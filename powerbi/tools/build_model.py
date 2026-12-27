@@ -13,9 +13,9 @@ def guid(name):
     return str(uuid.uuid5(uuid.NAMESPACE_URL,'autopay-radar-06/'+name))
 
 base='https://developer.microsoft.com/json-schemas/fabric/'
-save(P/'AutoPay_Radar.pbip',{'$schema':base+'pbip/pbipProperties/1.0.0/schema.json','version':'1.0','artifacts':[{'report':{'path':R.name}}],'settings':{'enableAutoRecovery':True}})
-save(R/'definition.pbir',{'$schema':base+'item/report/definitionProperties/2.0.0/schema.json','version':'4.0','datasetReference':{'byPath':{'path':'../'+S.name}}})
-save(S/'definition.pbism',{'$schema':base+'item/semanticModel/definitionProperties/1.0.0/schema.json','version':'1.0','settings':{}})
+if not (P/'AutoPay_Radar.pbip').exists():save(P/'AutoPay_Radar.pbip',{'$schema':base+'pbip/pbipProperties/1.0.0/schema.json','version':'1.0','artifacts':[{'report':{'path':R.name}}],'settings':{'enableAutoRecovery':True}})
+if not (R/'definition.pbir').exists():save(R/'definition.pbir',{'$schema':base+'item/report/definitionProperties/2.0.0/schema.json','version':'4.0','datasetReference':{'byPath':{'path':'../'+S.name}}})
+if not (S/'definition.pbism').exists():save(S/'definition.pbism',{'$schema':base+'item/semanticModel/definitionProperties/1.0.0/schema.json','version':'1.0','settings':{}})
 tables=[]
 rels=[]
 specs={'Fact_Execution':'FactExecution','Dim_Bank':'DimBank','Dim_Date':'DimDate','QualityCoverage':'QualityCoverage','QualityCounts':'QualityCounts','DimDataQuality':'DimDataQuality','QualityIssues':'QualityIssues'}
@@ -75,6 +75,35 @@ for name,source in specs.items():
     table(name,cols,m+'\nin\n    '+last)
 for a,ac,b,bc in [('Fact_Execution','bank_id','Dim_Bank','bank_id'),('Fact_Execution','reporting_month','Dim_Date','date'),('QualityCounts','filename_month','QualityCoverage','filename_month'),('QualityCounts','validation_status','DimDataQuality','validation_status'),('QualityIssues','validation_status','DimDataQuality','validation_status')]:
     rels.append(dict(name=guid(a+ac),fromTable=a,fromColumn=ac,toTable=b,toColumn=bc,fromCardinality='many',toCardinality='one',crossFilteringBehavior='oneDirection',isActive=True))
+# Scope is all active physical IDs. Import only the missing release-wide totals.
+governance = r'''let
+    File = ExportFolder & "\..\..\..\data\processed\AutoPay_Radar_Master_2025_2026.csv",
+    Source = Csv.Document(File.Contents(File), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Selected = Table.SelectColumns(Headers, {"record_id","validation_status","volume_unit","publication_ready","quality_issue_codes"}),
+    Rows = Table.Buffer(Table.TransformColumnTypes(Selected, {{"publication_ready", type logical}}, "en-US")),
+    Active = Table.RowCount(Rows),
+    Checked = if Active = 0 or List.Count(List.Distinct(Rows[record_id])) <> Active
+        or Table.RowCount(Table.SelectRows(Rows, each [record_id] = null or Text.Trim([record_id]) = ""
+        or not List.Contains({"validated","provisional","quarantined"},[validation_status])
+        or [publication_ready] = null or [quality_issue_codes] = null or [volume_unit] = null)) > 0
+        then error "Expected unique active master records with governance fields." else Rows,
+    HasCode = (row as record, code as text) as logical =>
+        List.Contains(Text.Split(row[quality_issue_codes], "|"), code),
+    CheckedUnits = if Table.RowCount(Table.SelectRows(Checked, each
+        ([volume_unit] = "unknown") <> HasCode(_, "UNKNOWN_UNIT"))) > 0
+        then error "Unit and issue flag disagree." else Checked,
+    Summary = #table(type table [active_ids=Int64.Type, publication_ready=Int64.Type,
+        unknown_units=Int64.Type, reuse_pending=Int64.Type], {{
+        Active,
+        Table.RowCount(Table.SelectRows(Checked, each [publication_ready])),
+        Table.RowCount(Table.SelectRows(CheckedUnits, each HasCode(_, "UNKNOWN_UNIT"))),
+        Table.RowCount(Table.SelectRows(Checked, each HasCode(_, "REUSE_PENDING")))
+    }})
+in
+    Summary'''
+table('ReleaseGovernance', {k:'int64' for k in ('active_ids','publication_ready','unknown_units','reuse_pending')},
+      governance, hidden=True)
 groups=['Strong and Consistent','Strong but Inconsistent','Consistently Underperforming','Weak and Inconsistent']
 for name,key,values in [('Cohort','Population',['All eligible','Expanded 34','Original 39']),('Segments','Segment',groups),('Radar Measures','Anchor',['Local'])]:
     table(name,{key:'string'},'#table(type table ['+key+'=text], {'+', '.join('{"'+s+'"}' for s in values)+'})')
@@ -82,7 +111,7 @@ tables[-1]['columns'][0]['isHidden']=True
 M='Radar Measures'
 measures=[]
 pct='0.00%;-0.00%;0.00%'
-pp='+0.000" pp";-0.000" pp";0.000" pp"'
+pp='+0.00" pp";-0.00" pp";0.00" pp"'
 sd='0.00" pp"'
 num='#,0'
 def add(n,d,f=None,desc='',hidden=False):
@@ -96,14 +125,14 @@ for n,k in [('Total Active Records','active_rows'),('Eligible Records','rate_eli
 add('Analytical Coverage %','DIVIDE([Eligible Records], [Total Active Records])',pct,'Ratio of sums. All active records in the file selection remain in the denominator.')
 add('Held Records','[Provisional Records] + [Quarantined Records]',num)
 add('Status Rows','SUM(QualityCounts[records])',num)
-add('Issue Occurrences','SUM(QualityIssues[affected_rows])',num,'Release-wide occurrences. Overlapping issues cannot be summed to count unique observations.')
+add('Issue Occurrences','SUM(QualityIssues[affected_rows])',num,'Provisional and quarantined records only, across all file months. Overlapping issues cannot be summed to count unique observations.')
 add('Confirmed Months','CALCULATE(COUNTROWS(QualityCoverage), QualityCoverage[source_state] = "Confirmed") + 0',num)
 add('File Months','COUNTROWS(QualityCoverage)',num)
 add('Month Availability','''VAR fileKey = SELECTEDVALUE(QualityCoverage[filename_month])
 VAR n = CALCULATE(COUNTROWS(Fact_Execution), TREATAS({fileKey}, Dim_Date[year_month]))
 RETURN IF(HASONEVALUE(Dim_Bank[bank_name]) && NOT ISBLANK(fileKey),
     SWITCH(TRUE(), [Unresolved Rows] > 0, "?", n > 0, "●", "–"))''',desc='File month is applied to the calendar only for this availability lookup. ? unresolved, dot eligible, dash missing or held.')
-add('Availability Colour','SWITCH([Month Availability], "●", "#2DD4BF", "?", "#F59E0B", "#64748B")')
+add('Availability Colour','SWITCH([Month Availability], "●", "#2DD4BF", "?", "#F59E0B", "#A5B4C8")')
 add('Coverage Colour','IF([Analytical Coverage %] > 0, "#2DD4BF", "#F87171")')
 folder='02 Performance'
 F='Fact_Execution'
@@ -120,9 +149,12 @@ for n,k in [('Average Approval Rate','approval_rate'),('Average Business Decline
 add('Eligible Banks',scoped('DISTINCTCOUNT(Fact_Execution[bank_id])'),num)
 add('Eligible Months',scoped('DISTINCTCOUNT(Fact_Execution[reporting_month])'),num)
 add('Latest Observed',scoped('MAX(Fact_Execution[reporting_month])'),'mmm yyyy')
+add('First Observed',scoped('MIN(Fact_Execution[reporting_month])'),'mmm yyyy')
 add('Period Caption','''VAR n = [Eligible Months]
-RETURN IF(ISBLANK(n), "No eligible observations", FORMAT(n,"0") & " observed  /  to " & FORMAT([Latest Observed],"MMM yyyy"))''')
-add('Trend Title','"Monthly performance  /  " & [Population Label] & "  ·  " & [Period Caption]')
+VAR firstLabel = FORMAT([First Observed],"MMM yy")
+RETURN SWITCH(TRUE(),ISBLANK(n),"No eligible months",n=1,firstLabel,
+    firstLabel & " – " & FORMAT([Latest Observed],"MMM yy") & "   ·   " & FORMAT(n,"0") & " observed")''')
+add('Trend Title','"Monthly Performance    ·    " & IF([Population Label]="All eligible","All eligible banks",[Population Label])')
 add('Period Approval','IF(NOT ISBLANK([Average Approval Rate]),[Average Approval Rate])',pct)
 add('Top Approval','''VAR who = SELECTEDVALUE(Dim_Bank[bank_id])
 VAR leaders = TOPN(10, FILTER(ALLSELECTED(Dim_Bank), NOT ISBLANK([Average Approval Rate])), [Average Approval Rate], DESC, Dim_Bank[bank_id], ASC)
@@ -143,13 +175,13 @@ VAR steady = v <= [Peer Volatility Benchmark]
 RETURN IF(NOT ISBLANK(a) && NOT ISBLANK(v),
     SWITCH(TRUE(), strong && steady, "Strong and Consistent",
         strong, "Strong but Inconsistent", steady, "Consistently Underperforming", "Weak and Inconsistent"))''',desc='Descriptive mean thresholds. Equality counts as strong or steady. No rating for a single month.')
-add('Quadrant Colour','SWITCH([Performance Quadrant], "Strong and Consistent", "#34D399", "Strong but Inconsistent", "#FBBF24", "Consistently Underperforming", "#F59E0B", "Weak and Inconsistent", "#F87171", "#CBD5E1")')
+add('Quadrant Colour','SWITCH([Performance Quadrant], "Strong and Consistent", "#34D399", "Strong but Inconsistent", "#FDE047", "Consistently Underperforming", "#FB923C", "Weak and Inconsistent", "#F87171", "#CBD5E1")')
 for n,g in [('Strong and Consistent Banks',groups[0]),('Banks Under Investigation',groups[3]),('Segment Banks',None)]:
     filt='"'+g+'"' if g else 'SELECTEDVALUE(Segments[Segment])'
     add(n,f'''VAR targetGroup = {filt}
 RETURN IF([Panel Months] >= 2 && NOT ISBLANK(targetGroup),
     COUNTROWS(FILTER(VALUES(Dim_Bank[bank_id]), [Performance Quadrant] = targetGroup)) + 0)''',num,'Count of selected expanded banks relative to the full peer reference. Priority means weak and inconsistent, an exploratory screen.')
-add('Segment Colour','SWITCH(SELECTEDVALUE(Segments[Segment]), "Strong and Consistent", "#34D399", "Strong but Inconsistent", "#FBBF24", "Consistently Underperforming", "#F59E0B", "Weak and Inconsistent", "#F87171")')
+add('Segment Colour','SWITCH(SELECTEDVALUE(Segments[Segment]), "Strong and Consistent", "#34D399", "Strong but Inconsistent", "#FDE047", "Consistently Underperforming", "#FB923C", "Weak and Inconsistent", "#F87171")')
 add('Bank Approval Rank','''VAR a = [Average Bank Approval]
 RETURN IF(HASONEVALUE(Dim_Bank[bank_id]) && NOT ISBLANK(a),
     RANKX(FILTER(ALL(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], a, DESC, SKIP))''',num,'Bank filters cleared for ranking peers. The date filter stays in force.')
@@ -171,9 +203,9 @@ RETURN MAXX(datesWithPairs, Dim_Date[month_start])''','mmm yyyy','Latest selecte
 for n,metric,fmt in [('Latest Valid MoM','Matched-Bank Approval Change',pp),('Banks Recording an Increase','Up in Month',num),('Banks Recording a Decrease','Down in Month',num)]:
     add(n,f'''VAR lastPair = [Latest Pair Date]
 RETURN IF(NOT ISBLANK(lastPair), CALCULATE([{metric}], Dim_Date[month_start] = lastPair))''',fmt)
-add('Pair Caption','IF(ISBLANK([Latest Pair Date]), "No adjacent pair", "Matched change  /  " & FORMAT([Latest Pair Date], "MMM yyyy"))')
-add('Movement Colour','IF([MoM Approval Change in pp] >= 0, "#34D399", "#FB7185")')
-add('Latest Colour','IF([Latest Valid MoM] >= 0, "#34D399", "#FB7185")')
+add('Pair Caption','IF(ISBLANK([Latest Pair Date]), "No adjacent pair", "Matched Change  ·  " & FORMAT([Latest Pair Date], "MMM yy"))')
+add('Movement Colour','SWITCH(TRUE(), [MoM Approval Change in pp]>0, "#34D399", [MoM Approval Change in pp]<0, "#FB7185", "#CBD5E1")')
+add('Latest Colour','SWITCH(TRUE(), [Latest Valid MoM]>0, "#34D399", [Latest Valid MoM]<0, "#FB7185", "#CBD5E1")')
 add('All Reporting Change','CALCULATE([MoM Approval Change in pp], REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort))',pp)
 add('All Matched Change','CALCULATE([Matched-Bank Approval Change], REMOVEFILTERS(Dim_Bank), REMOVEFILTERS(Cohort))',pp)
 folder='05 Historical investigation'
@@ -192,23 +224,98 @@ RETURN IF(NOT ISBLANK(aprilValue) && NOT ISBLANK(mayValue),100*(aprilValue-mayVa
 add('May Evidence','''"Original   " & FORMAT([April Original],"0.00%") & "  →  " & FORMAT([May Original],"0.00%")
  & "    |    " & FORMAT([May Original Change],"+0.00") & " pp    |    " & [May Increases] & "/" & [May Pairs] & " up"''')
 add('May Composition','''"BD down " & FORMAT([May BD Reduction],"0.00") & " pp    ·    TD down " & FORMAT([May TD Reduction],"0.00") & " pp    ·    Expanded " & FORMAT([May Expanded Change],"+0.00") & " pp"''')
-add('Bias Evidence','''"Apr 2025    List " & FORMAT([April All],"+0.000;-0.000") & " pp    /    Paired " & FORMAT([April Matched],"+0.000;-0.000") & " pp"''')
+add('Bias Evidence','''"Apr 2025    List " & FORMAT([April All],"+0.00;-0.00") & " pp    /    Paired " & FORMAT(ROUND(ROUND([April Matched],9),2),"+0.00;-0.00") & " pp"''')
 folder='06 Calendar display'
 add('Calendar Anchor','''VAR ym = SELECTEDVALUE(Dim_Date[year_month])
 RETURN IF(NOT ISBLANK(ym) && CONTAINS(ALL(QualityCoverage),QualityCoverage[filename_month],ym),
     IF(ISBLANK([Average Approval Rate]),"No eligible data","Observed"))''',desc='Keeps the inventory calendar visible, including gaps, with no imputed performance.')
-# Separate measure series for each run.
-runs=[('2025-01','2025-05'),('2025-08','2025-12'),('2026-03','2026-03'),('2026-06','2026-06'),('2026-08','2026-10')]
+# The release has 22 calendar slots, at most 11 non-adjacent runs.
+add('Line Segment','''VAR ym = SELECTEDVALUE(Dim_Date[year_month])
+VAR observed = FILTER(ALLSELECTED(Dim_Date[year_month], Dim_Date[month_start]),
+    Dim_Date[year_month] <= ym && NOT ISBLANK([Average Approval Rate]))
+VAR starts = FILTER(observed,
+    VAR itemMonth = Dim_Date[year_month]
+    VAR monthDate = DATE(VALUE(LEFT(itemMonth,4)),VALUE(RIGHT(itemMonth,2)),1)
+    VAR priorKey = FORMAT(EDATE(monthDate,-1),"yyyy-MM")
+    RETURN NOT CONTAINS(observed, Dim_Date[year_month], priorKey))
+RETURN IF(NOT ISBLANK(ym) && NOT ISBLANK([Average Approval Rate]),COUNTROWS(starts))''',num,'Count consecutive runs up to this month after bank, cohort and calendar selection.',True)
+add('File Caption','''VAR firstKey = MIN(QualityCoverage[filename_month])
+VAR lastKey = MAX(QualityCoverage[filename_month])
+VAR firstLabel = FORMAT(DATE(VALUE(LEFT(firstKey,4)),VALUE(RIGHT(firstKey,2)),1),"MMM yy")
+VAR lastLabel = FORMAT(DATE(VALUE(LEFT(lastKey,4)),VALUE(RIGHT(lastKey,2)),1),"MMM yy")
+RETURN IF(NOT ISBLANK(firstKey),firstLabel & IF(firstKey<>lastKey," – " & lastLabel) & "   ·   " & [File Months] & IF([File Months]=1," file"," files"))''')
+add('Bank Label','SELECTEDVALUE(Dim_Bank[bank_name],"Bank snapshot")')
 for short,metric in [('Approval','Average Approval Rate'),('BD','Average Business Decline Rate'),('TD','Average Technical Decline Rate')]:
-    for i,(first,last) in enumerate(runs,1):
-        add(f'{short} run {i}',f'''VAR ym = SELECTEDVALUE(Dim_Date[year_month])
-RETURN IF(ym >= "{first}" && ym <= "{last}", [{metric}])''',pct,'One verified calendar run per line series. Endpoint markers keep isolated months visible.',True)
+    for i in range(1,12):
+        add(f'{short} run {i}',f'IF([Line Segment] = {i}, [{metric}])',pct,'A separate line for each uninterrupted sequence in the current selection.',True)
+folder='07 Display'
+# Keep decimal measures available for charts and calculations. Only cards render missing values as dashes.
+for metric,mask in [
+    ('Average Approval Rate',pct),('Average Business Decline Rate',pct),('Average Technical Decline Rate',pct),
+    ('Eligible Banks',num),('Balanced Banks',num),('Peer Approval Benchmark',pct),('Peer Volatility Benchmark',sd),
+    ('Strong and Consistent Banks',num),('Banks Under Investigation',num),('Latest Valid MoM',pp),
+    ('Banks Recording an Increase',num),('Banks Recording a Decrease',num),('Eligible Months',num),
+    ('Performance Gap',pp),('Matched-Bank Approval Change',pp),('MoM Approval Change in pp',pp),('Matched Banks',num)]:
+    fmt=mask.replace('"','""')
+    value='ROUND(ROUND(result,9),2)' if mask==pp else 'result'
+    add('Card '+metric,f'VAR result = [{metric}]\nRETURN IF(ISBLANK(result), "—", FORMAT({value}, "{fmt}"))',
+        desc='Card text only. A dash means unavailable. Zero remains numeric in the underlying measure.',hidden=True)
+add('Card Performance Quadrant','COALESCE([Performance Quadrant],"Unclassified")',hidden=True)
+add('Scatter Heading','''"Bank Performance vs Volatility" & SWITCH(TRUE(),
+    ISBLANK([Balanced Banks]),"    ·    No balanced bank in selection",
+    ISBLANK([Peer Volatility Benchmark]),"    ·    Select at least two observed months","")''',hidden=True)
+add('Comparison Month','IF(HASONEVALUE(Dim_Date[month_start]),FORMAT(SELECTEDVALUE(Dim_Date[month_start]),"MMMM yyyy"),"Monthly comparison")',hidden=True)
+add('Approval Increase','VAR d = [MoM Approval Change in pp] RETURN IF(NOT ISBLANK(d) && d >= 0, d)',pp,'Nonnegative monthly approval change only.',True)
+add('Approval Decrease','VAR d = [MoM Approval Change in pp] RETURN IF(d < 0, d)',pp,'Negative monthly approval change only.',True)
+folder='08 Release governance'
+add('Release Records','''VAR inventory = CALCULATE([Total Active Records], REMOVEFILTERS())
+VAR ids = CALCULATE(SUM(ReleaseGovernance[active_ids]), REMOVEFILTERS())
+RETURN IF(inventory = ids && ids > 0, ids, ERROR("Master and file inventory disagree. Refresh both sources."))''',num,
+    'All active master IDs, cross-checked against the unfiltered release inventory.')
+for name,col in [('Release Publication Ready','publication_ready'),('Release Unknown Units','unknown_units'),
+                 ('Release Reuse Pending','reuse_pending')]:
+    add(name,f'''VAR n = CALCULATE(SUM(ReleaseGovernance[{col}]), REMOVEFILTERS())
+RETURN IF(NOT ISBLANK(n) && n <= [Release Records], n, ERROR("Invalid governance summary."))''',num,
+        'Counts active IDs across the release including validated records, independent of slicers.')
+add('Release Confirmed Months','''VAR n = CALCULATE([Confirmed Months], REMOVEFILTERS())
+VAR total = CALCULATE([File Months], REMOVEFILTERS())
+RETURN FORMAT(n,"#,0") & " of " & FORMAT(total,"#,0")''',desc='Confirmed source months across the full file inventory.')
+for name,expr in [('Release Rate Status','CALCULATE([Eligible Records], REMOVEFILTERS())'),
+                  ('Release Volume Status','CALCULATE([Volume Eligible], REMOVEFILTERS())'),
+                  ('Release Publication Status','[Release Publication Ready]')]:
+    add(name,f'''VAR n = {expr}
+RETURN IF(ISBLANK(n), "—", FORMAT(n,"#,0") & " of " & FORMAT([Release Records],"#,0"))''',
+        desc='Release-wide count and denominator. A reported zero remains visible.')
 tables[-1]['measures']=measures
 model=dict(culture='en-US',sourceQueryCulture='en-US',defaultPowerBIDataSourceVersion='powerBI_V3',
            dataAccessOptions={'legacyRedirects':True,'returnErrorValuesAsNull':False},
            expressions=[{'name':'ExportFolder','kind':'m','expression':param,'lineageTag':guid('ExportFolder')}],
            tables=tables,relationships=rels,annotations=[{'name':'__PBI_TimeIntelligenceEnabled','value':'0'}])
-save(S/'model.bim',dict(name='AutoPay_Radar',compatibilityLevel=1600,model=model))
+# Date display metadata only. Keep the ISO text keys for joins and eligibility.
+def display_columns(target_model):
+    lookup = {t['name']:t for t in target_model['tables']}
+    month = next(c for c in lookup['Dim_Date']['columns'] if c['name']=='month_start')
+    month['formatString']='MMM yy'
+    qc = lookup['QualityCoverage']['columns']
+    if not any(c['name']=='File period' for c in qc):
+        qc.append(dict(name='File period',type='calculated',dataType='dateTime',
+            expression='DATE(VALUE(LEFT(QualityCoverage[filename_month],4)), VALUE(RIGHT(QualityCoverage[filename_month],2)), 1)',
+            formatString='MMM yy',summarizeBy='none',lineageTag=guid('QualityCoverage/File period'),
+            annotations=[dict(name='UnderlyingDateTimeDataType',value='Date')]))
+
+display_columns(model)
+target=S/'model.bim'
+if target.exists():
+    # Keep Desktop's metadata, date annotations and saved import partitions intact.
+    existing=json.loads(target.read_bytes())
+    measure_table=next(t for t in existing['model']['tables'] if t['name']=='Radar Measures')
+    measure_table['measures']=measures
+    summary=next(t for t in tables if t['name']=='ReleaseGovernance')
+    existing['model']['tables']=[t for t in existing['model']['tables'] if t['name']!='ReleaseGovernance']+[summary]
+    display_columns(existing['model'])
+    save(target,existing)
+else:
+    save(target,dict(name='AutoPay_Radar',compatibilityLevel=1600,model=model))
 save(P/'dax/Measures.dax','DEFINE\n'+'\n\n'.join("// "+m['description']+"\nMEASURE 'Radar Measures'["+m['name']+"] =\n"+'\n'.join(m['expression']) for m in measures)+'\n\nEVALUATE ROW("Eligible",[Eligible Records],"Coverage",[Analytical Coverage %],"Mean",[Peer Approval Benchmark],"SD",[Peer Volatility Benchmark])\n')
 save(P/'documentation/Measure_catalogue.md','# DAX inventory\n\nSee [formulas](../dax/Measures.dax). Display formats are defined in model.bim. Measures with no numeric format return text or colour values.\n\n|Folder|Measure|Format|Context|\n|---|---|---|---|\n'+'\n'.join('|'+m['displayFolder']+'|'+m['name']+'|'+m.get('formatString','Text')+'|'+m['description']+'|' for m in measures))
 print(len(tables),'tables',len(rels),'relationships',len(measures),'measures')

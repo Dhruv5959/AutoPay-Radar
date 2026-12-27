@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "1c9070a92d95a5ed6e85",
   "position": {
-    "x": 1288,
-    "y": 288,
-    "width": 288,
-    "height": 342,
-    "z": 20000,
-    "tabOrder": 20000
+    "x": 966,
+    "y": 340,
+    "width": 610,
+    "height": 322,
+    "z": 23000,
+    "tabOrder": 23000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Lowest Volatility (pp)'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Lowest SD  /  pp'"
+                  "Value": "'Lowest Volatility (pp)'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -159,7 +172,7 @@
             "type": {
               "expr": {
                 "Literal": {
-                  "Value": "'ReportPage'"
+                  "Value": "'Canvas'"
                 }
               }
             },
@@ -220,6 +233,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "60D"
                 }
               }
             },
@@ -394,5 +414,6 @@
         ]
       }
     }
-  }
+  },
+  "isHidden": true
 }

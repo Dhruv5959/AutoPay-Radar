@@ -10,7 +10,7 @@
     "tabOrder": 20000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "columnChart",
     "visualContainerObjects": {
       "background": [
         {
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly Approval Change (pp)'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Approval change   /   Adjacent months'"
+                  "Value": "'Monthly Approval Change (pp)'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -157,31 +170,6 @@
                   "Value": "false"
                 }
               }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
-                }
-              }
-            },
-            "labelColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#CBD5E1'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
             }
           }
         }
@@ -196,10 +184,10 @@
                 }
               }
             },
-            "showAxisTitle": {
+            "axisType": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "'Scalar'"
                 }
               }
             },
@@ -218,6 +206,13 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -283,22 +278,38 @@
       "dataPoint": [
         {
           "properties": {
-            "defaultColor": {
+            "fill": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Radar Measures"
-                        }
-                      },
-                      "Property": "Movement Colour"
+                    "Literal": {
+                      "Value": "'#34D399'"
                     }
                   }
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval Increase"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FB7185'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Approval Decrease"
           }
         }
       ],
@@ -328,11 +339,11 @@
                       "Entity": "Dim_Date"
                     }
                   },
-                  "Property": "year_month"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "Dim_Date.year_month",
-              "nativeQueryRef": "year_month",
+              "queryRef": "Dim_Date.month_start",
+              "nativeQueryRef": "month_start",
               "displayName": "Reporting month",
               "active": true
             }
@@ -348,12 +359,27 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "MoM Approval Change in pp"
+                  "Property": "Approval Increase"
                 }
               },
-              "queryRef": "Radar Measures.MoM Approval Change in pp",
-              "nativeQueryRef": "MoM Approval Change in pp",
-              "displayName": "MoM Approval Change in pp"
+              "queryRef": "Radar Measures.Approval Increase",
+              "nativeQueryRef": "Approval Increase",
+              "displayName": "Approval Increase"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Approval Decrease"
+                }
+              },
+              "queryRef": "Radar Measures.Approval Decrease",
+              "nativeQueryRef": "Approval Decrease",
+              "displayName": "Approval Decrease"
             }
           ]
         }
@@ -368,7 +394,7 @@
                     "Entity": "Dim_Date"
                   }
                 },
-                "Property": "year_month"
+                "Property": "month_start"
               }
             },
             "direction": "Ascending"

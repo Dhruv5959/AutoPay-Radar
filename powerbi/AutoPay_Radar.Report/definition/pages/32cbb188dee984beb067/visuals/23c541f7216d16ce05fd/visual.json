@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "23c541f7216d16ce05fd",
   "position": {
-    "x": 216,
-    "y": 8,
-    "width": 200,
-    "height": 104,
-    "z": 2000,
-    "tabOrder": 2000
+    "x": 237,
+    "y": 64,
+    "width": 221,
+    "height": 101,
+    "z": 3000,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "card",
@@ -88,6 +88,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Eligible months'"
                 }
               }
             }
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Eligible Months"
+                  "Property": "Card Eligible Months"
                 }
               },
-              "queryRef": "Radar Measures.Eligible Months",
-              "nativeQueryRef": "Eligible Months",
-              "displayName": "Eligible Months"
+              "queryRef": "Radar Measures.Card Eligible Months",
+              "nativeQueryRef": "Card Eligible Months",
+              "displayName": "Card Eligible Months"
             }
           ]
         }

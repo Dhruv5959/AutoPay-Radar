@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Approval Decreased'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Banks decreasing'"
+                  "Value": "'Approval Decreased'"
                 }
               }
             },
@@ -178,7 +191,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Banks Recording a Decrease"
+                  "Property": "Card Banks Recording a Decrease"
                 }
               },
-              "queryRef": "Radar Measures.Banks Recording a Decrease",
-              "nativeQueryRef": "Banks Recording a Decrease",
-              "displayName": "Banks Recording a Decrease"
+              "queryRef": "Radar Measures.Card Banks Recording a Decrease",
+              "nativeQueryRef": "Card Banks Recording a Decrease",
+              "displayName": "Card Banks Recording a Decrease"
             }
           ]
         }

@@ -5,8 +5,8 @@
     "x": 24,
     "y": 288,
     "z": 17000,
-    "height": 342,
-    "width": 650,
+    "height": 374,
+    "width": 928,
     "tabOrder": 17000
   },
   "visual": {
@@ -509,6 +509,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bank Performance vs Volatility. Each point represents a balanced bank. Refer to the comparison table for values and classifications.'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -521,8 +534,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Approval vs SD   /   Peer-relative screen'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Radar Measures"
+                    }
+                  },
+                  "Property": "Scatter Heading"
                 }
               }
             },
@@ -540,7 +558,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -574,7 +592,7 @@
             "type": {
               "expr": {
                 "Literal": {
-                  "Value": "'ReportPage'"
+                  "Value": "'Canvas'"
                 }
               }
             },

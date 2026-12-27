@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'KPI 3'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -188,7 +201,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -235,12 +248,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Latest Valid MoM"
+                  "Property": "Card Latest Valid MoM"
                 }
               },
-              "queryRef": "Radar Measures.Latest Valid MoM",
-              "nativeQueryRef": "Latest Valid MoM",
-              "displayName": "Latest Valid MoM"
+              "queryRef": "Radar Measures.Card Latest Valid MoM",
+              "nativeQueryRef": "Card Latest Valid MoM",
+              "displayName": "Card Latest Valid MoM"
             }
           ]
         }

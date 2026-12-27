@@ -2,9 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "24a4a440062767d5a12a",
   "position": {
-    "x": 1100,
+    "x": 1094,
     "y": 15,
-    "width": 298,
+    "width": 306,
     "height": 50,
     "z": 8000,
     "tabOrder": 8000
@@ -88,6 +88,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Period'"
                 }
               }
             }

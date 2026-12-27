@@ -19,3 +19,6 @@ PROGRESS.md
 notebooks/02_exploratory_data_analysis.ipynb
 notebooks/05b_exploratory_analysis.ipynb
 notebooks/05d_exploratory_analysis.ipynb
+
+# Private recovered release, including local dashboards and evidence
+/releases/06D/

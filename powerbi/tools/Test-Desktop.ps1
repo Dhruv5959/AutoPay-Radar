@@ -22,7 +22,7 @@ function Invoke-RadarRead([string]$Query) {
 $c.Open()
 try {
     $tables=Invoke-RadarRead 'select [Name] from $SYSTEM.TMSCHEMA_TABLES'
-    foreach ($name in @("Fact_Execution","Radar Measures","Dim_Bank","QualityCoverage","Segments")) {
+    foreach ($name in @("Fact_Execution","Radar Measures","Dim_Bank","QualityCoverage","Segments","ReleaseGovernance")) {
         if ($name -notin $tables.Name) {throw "Wrong model. Check the local Desktop port."}
     }
     $results=[ordered]@{}
@@ -54,6 +54,32 @@ EVALUATE SUMMARIZECOLUMNS(Dim_Bank[bank_id],Dim_Bank[bank_name],"Rate",[Average 
     $results.inventory=Invoke-RadarRead 'EVALUATE SUMMARIZECOLUMNS(QualityCoverage[filename_month],"Active",[Total Active Records],"Eligible",[Eligible Records],"Coverage",[Analytical Coverage %],"Statuses",[Status Rows])'
     $results.singleBank=Invoke-RadarRead 'EVALUATE CALCULATETABLE(ROW("Peer",[Peer Approval Benchmark],"PeerSD",[Peer Volatility Benchmark],"Coverage",[Analytical Coverage %],"Banks",[Eligible Banks]),Dim_Bank[bank_name]="ICICI Bank")'
     $results.singlePeriod=Invoke-RadarRead 'EVALUATE CALCULATETABLE(ROW("SD",[Peer Volatility Benchmark],"Strong",[Strong and Consistent Banks],"Latest",[Latest Valid MoM]),Dim_Date[year_month]="2025-08")'
+    $results.runs=Invoke-RadarRead 'EVALUATE SUMMARIZECOLUMNS(Dim_Bank[bank_id],Dim_Date[year_month],"Series",[Line Segment],"Rate",[Average Approval Rate])'
+    $results.skips=Invoke-RadarRead 'EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS(Dim_Date[year_month],"Series",[Line Segment]),Dim_Date[year_month] IN {"2025-01","2025-03","2025-04"})'
+    $results.axis=Invoke-RadarRead @'
+EVALUATE SUMMARIZECOLUMNS(Dim_Date[month_start],
+    "Label",FORMAT(SELECTEDVALUE(Dim_Date[month_start]),"yyyy-MM"),
+    "Inventory",[Calendar Anchor],"Approval",[Average Approval Rate],"Series",[Line Segment],
+    "List",[MoM Approval Change in pp],"Matched",[Matched-Bank Approval Change],
+    "Up",[Approval Increase],"Down",[Approval Decrease],"Display",[Card Matched-Bank Approval Change])
+'@
+    $results.axisSkipped=Invoke-RadarRead 'EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS(Dim_Date[month_start],"Label",FORMAT(SELECTEDVALUE(Dim_Date[month_start]),"yyyy-MM"),"Series",[Line Segment]),Dim_Date[month_start] IN {DATE(2025,1,1),DATE(2025,3,1),DATE(2025,4,1)})'
+    $results.display=Invoke-RadarRead 'EVALUATE ROW("April",[Bias Evidence],"Period",[Period Caption],"Card",[Card Latest Valid MoM],"FileMonths",DISTINCTCOUNT(QualityCoverage[File period]),"Heading",[Scatter Heading],"SingleMonthSD",CALCULATE([Card Peer Volatility Benchmark], Dim_Date[month_start]=DATE(2025,1,1)),"ActualZero",CALCULATE([Card Banks Under Investigation],Dim_Bank[bank_name]="Airtel Payments Bank"))'
+    $indicators=@'
+"Source",[Release Confirmed Months],"Rate",[Release Rate Status],
+"Volume",[Release Volume Status],"Publication",[Release Publication Status],
+"Unknown",[Release Unknown Units],"Pending",[Release Reuse Pending],
+"Publishable",[Release Publication Ready],"ActiveRelease",[Release Records]
+'@
+    $results.governance=Invoke-RadarRead "EVALUATE ROW($indicators)"
+    $results.governanceByFile=Invoke-RadarRead "EVALUATE SUMMARIZECOLUMNS(QualityCoverage[filename_month],QualityCoverage[File period], ""LocalActive"",[Total Active Records],""LocalEligible"",[Eligible Records],$indicators)"
+    $results.governanceFiltered=Invoke-RadarRead @"
+EVALUATE CALCULATETABLE(ROW($indicators),
+ Dim_Bank[bank_name]="ICICI Bank",Dim_Date[year_month]="2025-06",
+ Cohort[Population]="Expanded 34", DimDataQuality[validation_status]="provisional",
+ QualityCoverage[filename_month]="2025-06")
+"@
+    $results.heldIssues=Invoke-RadarRead 'EVALUATE SUMMARIZECOLUMNS(QualityIssues[issue_code],"Occurrences",[Issue Occurrences])'
     $results | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 -LiteralPath "$PSScriptRoot\..\documentation\Desktop_results.json"
     $results.overall | ConvertTo-Json
 } finally { $c.Close() }

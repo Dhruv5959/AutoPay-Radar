@@ -233,6 +233,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Select bank'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {

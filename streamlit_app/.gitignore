@@ -1,0 +1,4 @@
+private/
+qa/
+*.log
+__pycache__/

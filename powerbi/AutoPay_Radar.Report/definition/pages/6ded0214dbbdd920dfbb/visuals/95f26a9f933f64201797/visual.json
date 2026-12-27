@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Context'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -116,7 +129,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Coverage describes usable records. Missing or held observations carry no performance rate. Issues cover the full release.",
+                    "value": "The file filter changes the cards and monthly charts. Issues and governance cover all file months.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",

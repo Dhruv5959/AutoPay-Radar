@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Strong and Consistent'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Strong and consistent'"
+                  "Value": "'Strong and Consistent'"
                 }
               }
             },
@@ -140,6 +153,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'b77d7c7d99b4a5bb8548'"
                 }
               }
             }
@@ -178,7 +218,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +265,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Strong and Consistent Banks"
+                  "Property": "Card Strong and Consistent Banks"
                 }
               },
-              "queryRef": "Radar Measures.Strong and Consistent Banks",
-              "nativeQueryRef": "Strong and Consistent Banks",
-              "displayName": "Strong and Consistent Banks"
+              "queryRef": "Radar Measures.Card Strong and Consistent Banks",
+              "nativeQueryRef": "Card Strong and Consistent Banks",
+              "displayName": "Card Strong and Consistent Banks"
             }
           ]
         }

@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Context'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -116,7 +129,34 @@
               {
                 "textRuns": [
                   {
-                    "value": "Equal bank-month weights    •    Coverage uses all active rows",
+                    "value": "●  Approval    ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#2DD4BF",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "●  Business decline    ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#FBBF24",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "●  Technical decline    ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#F87171",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "   ·   Unweighted rates",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "11pt",

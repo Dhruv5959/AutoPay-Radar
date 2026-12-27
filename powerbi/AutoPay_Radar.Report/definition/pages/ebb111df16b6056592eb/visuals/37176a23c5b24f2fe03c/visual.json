@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Mean Volatility'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mean volatility'"
+                  "Value": "'Mean Volatility'"
                 }
               }
             },
@@ -140,6 +153,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'b77d7c7d99b4a5bb8548'"
                 }
               }
             }
@@ -178,7 +218,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +265,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Peer Volatility Benchmark"
+                  "Property": "Card Peer Volatility Benchmark"
                 }
               },
-              "queryRef": "Radar Measures.Peer Volatility Benchmark",
-              "nativeQueryRef": "Peer Volatility Benchmark",
-              "displayName": "Peer Volatility Benchmark"
+              "queryRef": "Radar Measures.Card Peer Volatility Benchmark",
+              "nativeQueryRef": "Card Peer Volatility Benchmark",
+              "displayName": "Card Peer Volatility Benchmark"
             }
           ]
         }

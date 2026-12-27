@@ -291,7 +291,7 @@ def data_sheet(book: xlsxwriter.Workbook, name: str, df: pd.DataFrame, formats: 
     for j, key in enumerate(df):
         fmt = (
             "percent"
-            if key in RATES
+            if key in RATES or (name == "Eligibility_Transition" and key.removeprefix("previous_") in RATES)
             else (
                 "date"
                 if key == "reporting_month"
@@ -316,6 +316,8 @@ def data_sheet(book: xlsxwriter.Workbook, name: str, df: pd.DataFrame, formats: 
         ws.write_row(i, 0, vals)
         if name == "Bank_Mapping":
             ws.set_row(i, 48)
+        elif name in ("Source_Evidence", "Eligibility_Transition"):
+            ws.set_row(i, 64)
         elif name in ("Data_Dictionary", "Monthly_Coverage"):
             ws.set_row(i, 34)
         elif name == "Data_Quality":

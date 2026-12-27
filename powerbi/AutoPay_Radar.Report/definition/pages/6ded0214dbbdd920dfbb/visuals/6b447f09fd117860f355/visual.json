@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 526,
-    "width": 960,
-    "height": 350,
-    "z": 19000,
-    "tabOrder": 19000
+    "width": 564,
+    "height": 168,
+    "z": 20000,
+    "tabOrder": 20000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Availability by file month. Dots indicate eligible data, dashes missing or held records, question marks unresolved sources.'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Availability   /   ● eligible     – missing or held     ? unresolved'"
+                  "Value": "'Availability  ·  ● eligible   – absent or held   ? unresolved'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -450,11 +463,11 @@
                       "Entity": "QualityCoverage"
                     }
                   },
-                  "Property": "filename_month"
+                  "Property": "File period"
                 }
               },
-              "queryRef": "QualityCoverage.filename_month",
-              "nativeQueryRef": "filename_month",
+              "queryRef": "QualityCoverage.File period",
+              "nativeQueryRef": "File period",
               "displayName": "File month",
               "active": true
             }

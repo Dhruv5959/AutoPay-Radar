@@ -3,6 +3,17 @@
   "displayName": "Reset filters",
   "name": "0cc4a4213319dfe3410f",
   "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "f977bb0254c6e79e7c38",
+      "85acb4e8af9fe7b9c93e",
+      "1eec2786e16c2d7a90cd",
+      "e7304e2ef3b616cf37a0",
+      "e2d8bc4325d9a2a7b250",
+      "e89ec7f80e9f535c2550",
+      "7b92297858211a2ca889",
+      "5df2e2129bb7a8a23af0"
+    ],
     "suppressActiveSection": true,
     "suppressDisplay": true
   },

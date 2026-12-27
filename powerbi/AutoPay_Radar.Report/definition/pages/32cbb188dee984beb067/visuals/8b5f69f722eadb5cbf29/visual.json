@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "8b5f69f722eadb5cbf29",
   "position": {
-    "x": 216,
-    "y": 119,
-    "width": 200,
-    "height": 104,
-    "z": 4000,
-    "tabOrder": 4000
+    "x": 237,
+    "y": 173,
+    "width": 221,
+    "height": 101,
+    "z": 5000,
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "card",
@@ -88,6 +88,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Panel gap'"
                 }
               }
             }
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Performance Gap"
+                  "Property": "Card Performance Gap"
                 }
               },
-              "queryRef": "Radar Measures.Performance Gap",
-              "nativeQueryRef": "Performance Gap",
-              "displayName": "Gap"
+              "queryRef": "Radar Measures.Card Performance Gap",
+              "nativeQueryRef": "Card Performance Gap",
+              "displayName": "Card Performance Gap"
             }
           ]
         }

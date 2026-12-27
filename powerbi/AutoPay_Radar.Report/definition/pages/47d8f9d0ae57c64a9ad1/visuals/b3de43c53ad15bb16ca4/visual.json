@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Technical Decline Rate'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Technical decline'"
+                  "Value": "'Technical Decline Rate'"
                 }
               }
             },
@@ -178,7 +191,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +238,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Average Technical Decline Rate"
+                  "Property": "Card Average Technical Decline Rate"
                 }
               },
-              "queryRef": "Radar Measures.Average Technical Decline Rate",
-              "nativeQueryRef": "Average Technical Decline Rate",
-              "displayName": "Average Technical Decline Rate"
+              "queryRef": "Radar Measures.Card Average Technical Decline Rate",
+              "nativeQueryRef": "Card Average Technical Decline Rate",
+              "displayName": "Card Average Technical Decline Rate"
             }
           ]
         }

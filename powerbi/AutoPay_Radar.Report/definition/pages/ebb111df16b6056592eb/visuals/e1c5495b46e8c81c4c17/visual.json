@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Peer Approval Rate'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cohort approval'"
+                  "Value": "'Peer Approval Rate'"
                 }
               }
             },
@@ -140,6 +153,33 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'b77d7c7d99b4a5bb8548'"
                 }
               }
             }
@@ -178,7 +218,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "27D"
+                  "Value": "28D"
                 }
               }
             },
@@ -225,12 +265,12 @@
                       "Entity": "Radar Measures"
                     }
                   },
-                  "Property": "Peer Approval Benchmark"
+                  "Property": "Card Peer Approval Benchmark"
                 }
               },
-              "queryRef": "Radar Measures.Peer Approval Benchmark",
-              "nativeQueryRef": "Peer Approval Benchmark",
-              "displayName": "Peer Approval Benchmark"
+              "queryRef": "Radar Measures.Card Peer Approval Benchmark",
+              "nativeQueryRef": "Card Peer Approval Benchmark",
+              "displayName": "Card Peer Approval Benchmark"
             }
           ]
         }

@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "ed564ec8a84f3b5047ac",
   "position": {
-    "x": 998,
-    "y": 704,
-    "width": 578,
-    "height": 172,
+    "x": 24,
+    "y": 708,
+    "width": 564,
+    "height": 168,
     "z": 21000,
     "tabOrder": 21000
   },
@@ -94,6 +94,19 @@
           }
         }
       ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Source Verification by File Month'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -107,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Source verification   /   File month'"
+                  "Value": "'Source Verification by File Month'"
                 }
               }
             },
@@ -125,7 +138,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "13D"
+                  "Value": "14D"
                 }
               }
             },
@@ -341,6 +354,78 @@
             }
           }
         }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "110D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "QualityCoverage.File period"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "136D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "QualityCoverage.source_state"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "76D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Total Active Records"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "86D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Eligible Records"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "116D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Radar Measures.Analytical Coverage %"
+          }
+        }
       ]
     },
     "query": {
@@ -355,11 +440,11 @@
                       "Entity": "QualityCoverage"
                     }
                   },
-                  "Property": "filename_month"
+                  "Property": "File period"
                 }
               },
-              "queryRef": "QualityCoverage.filename_month",
-              "nativeQueryRef": "filename_month",
+              "queryRef": "QualityCoverage.File period",
+              "nativeQueryRef": "File period",
               "displayName": "File month"
             },
             {
@@ -435,7 +520,7 @@
                     "Entity": "QualityCoverage"
                   }
                 },
-                "Property": "filename_month"
+                "Property": "File period"
               }
             },
             "direction": "Ascending"

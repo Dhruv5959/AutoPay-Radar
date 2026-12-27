@@ -1,0 +1,51 @@
+"""In-memory report builders."""
+from datetime import date
+import pandas as pd
+import streamlit as st
+from . import files,business
+from .consumer import money
+
+
+def exports(label,tables):
+    with st.container(horizontal=True):
+        st.download_button("Excel report",files.workbook(tables),label+".xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",on_click="ignore")
+        st.download_button("Summary CSV",files.csv_bytes(tables["Summary"]),label+".csv",on_click="ignore")
+
+
+def summary(values):
+    values={"Generated":date.today().isoformat(),"Mode":"Hypothetical illustration",**values}
+    return pd.DataFrame(list(values.items()),columns=["Field","Value"])
+
+
+def business_report(payload,plans):
+    values={**payload["summary"],**payload["goal"],
+        "Method":"Expected approvals = attempts × sum of bank share × approval rate.",
+        "Limitations":"No guarantee, settlement or unique customer loss can be inferred.",
+        "Insights":" ".join(payload["observations"])}
+    tables={"Summary":summary(values),"Distribution":payload["table"]}
+    for k,label in [("cases","Scenarios"),("trend","Matched monthly mix")]:
+        if not payload[k].empty:
+            tables[label]=payload[k].reset_index()
+    if plans:
+        tables["Saved plans"]=business.compare([{"Name":p["name"],**p["summary"]} for p in plans])
+    exports("collections",tables)
+
+
+def personal_report(sim,ledger):
+    year,month,_,first=sim["settings"]
+    r=sim["result"]
+    values={"Month":f"{year}-{month:02}","Ordering":"Income first" if first else "Automatic payments first",
+        "Rule":"Skip unaffordable debits. The buffer funds every debit in sequence.",
+        "Readiness %":r["readiness"] if r["payments"] else "Not applicable",
+        "Paid":r["paid"],"Scheduled count":r["payments"],"Bounces":r["bounces"]}
+    for k in ("opening","closing","minimum","income","scheduled","expenses","buffer","auto_buffer","outstanding","unfunded"):
+        values[k.replace("_"," ").title()]=money(r[k])
+    tables={"Summary":summary(values)}
+    if not ledger.empty:
+        tables["Events"]=ledger
+    for key,name in [("trial","Due day comparison"),("fee_result","Fee exposure")]:
+        if key in st.session_state:
+            tables[name]=st.session_state[key]
+    st.caption("Excel includes the latest due-day and fee calculations run for this schedule.")
+    exports("readiness",tables)
