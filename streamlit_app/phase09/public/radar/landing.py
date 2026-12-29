@@ -133,7 +133,7 @@ def methodology(app):
 def about(app):
     app.header("About the Project","AutoPay Radar · Developed by Dhruv Patel","Project")
     with ui.block("Why AutoPay Radar?","Banking analytics · Portfolio case study"):
-        st.write("A workspace for payment operations teams, data analysts and business intelligence reviewers to investigate execution outcomes across changing reporting populations.")
+        st.write("Businesses can review payment attempts and plan collections. Individuals can simulate upcoming bills. Bank Intelligence provides separate reporting context.")
         ui.workflow()
     for label,copy in [
         ("Objectives","Make comparable reporting periods easy to choose, preserve evidence behind each exclusion and explain approval movements in plain language."),

@@ -51,7 +51,7 @@ def tables(book):
             break
 
 
-def read_file(root, file):
+def read_file(root, file, periods_allowed=PERIODS):
     data = (root / file.source_path).read_bytes()
     if hashlib.sha256(data).hexdigest() != file.source_hash:
         raise RuntimeError(f"Source changed during run: {file.source_path}")
@@ -88,7 +88,7 @@ def read_file(root, file):
             if any(clean(c.value) for _, row in rows for i, c in enumerate(row)
                    if i >= len(names) or names[i] is None):
                 codes.append("UNEXPECTED_COLUMN")
-            if not month or month not in PERIODS:
+            if not month or month not in periods_allowed:
                 codes.append("UNVERIFIED_HEADING")
             elif month != file.filename_month:
                 codes.append("MONTH_MISMATCH")

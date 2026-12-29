@@ -32,7 +32,7 @@ def schedule_form(app):
     version=S.get("event_version",0)
     year,month,opening,first=S.get("settings",(today.year,today.month,0.,False))
     setup,events=st.columns([1,1.65])
-    with setup,ui.block("Your month","Use generic event labels and amounts in rupees."):
+    with setup,ui.block("Month and balance","Choose a month and enter the cash available at its start."):
         a,b=st.columns(2)
         d=st
         month=a.selectbox("Month",range(1,13),month-1,format_func=lambda x:calendar.month_name[x],key=f"month{version}")
@@ -44,16 +44,24 @@ def schedule_form(app):
         with st.container(horizontal=True):
             if st.button("Load ₹10,000 example"):
                 S.settings=year,month,10000.,first
+                S.schedule_picker=S.get("schedule_picker",0)+1
+                S.pop("imported_month",None)
+                S.pop("schedule_selection",None)
+                S.schedule_label="Synthetic simulation"
                 update(pd.DataFrame(EXAMPLE,columns=FIELDS).to_dict("records"))
                 st.rerun()
             if st.button("Clear schedule"):
+                S.schedule_picker=S.get("schedule_picker",0)+1
+                S.pop("imported_month",None)
+                S.pop("schedule_label",None)
+                S.pop("schedule_selection",None)
                 update([])
                 st.rerun()
     setup.caption("Your inputs are processed by the application server. Avoid uploading sensitive personal or banking credentials.")
     with st.expander("Import a schedule · CSV or Excel"):
-        schedule_import(app,year,month,update)
+        pending=schedule_import(app,year,month,update)
     current=S.get("events",[])
-    with events,ui.block("Income, automatic payments and expenses","Days beyond month end move to the last day. Edit any cell or select rows to delete."):
+    with events,ui.block("Review your schedule","Import a file or add events here. Edit the table to make changes. Days beyond month end move to the last day."):
         if f"events{version}" not in S:
             S[f"schedule_seed{version}"]=pd.DataFrame(current,columns=FIELDS)
         seed=S[f"schedule_seed{version}"]
@@ -77,13 +85,30 @@ def schedule_form(app):
                     st.rerun()
                 else:
                     st.error("Enter an event name and a positive amount.")
-    return rows
+    return rows,pending
 
 
 def safety(app):
-    app.header("AutoPay Safety Check","Find the first point when your planned payments could exceed your balance.","For individuals")
-    rows=schedule_form(app)
+    app.header("AutoPay Safety Check","Choose a month, set your balance and add events to simulate which payments are covered.","For individuals")
+    results=st.container(key="safety_results")
+    rows,pending=schedule_form(app)
     year,month,opening,first=S.settings
+    sim=S.get("simulation")
+    changed=sim and (sim["settings"]!=S.settings or sim["rows"]!=rows)
+    if pending or not rows or changed or S.get("imported_month",(year,month))!=(year,month):
+        for key in ("simulation","trial","fee_result"):
+            S.pop(key,None)
+        if pending:
+            st.info("Review and confirm the uploaded schedule, or remove the file to use manual entries.")
+            return
+        if not rows:
+            st.info("Add an event or import a schedule to run a simulation. A zero opening balance is valid.")
+            return
+        if S.get("imported_month",(year,month))!=(year,month):
+            st.warning("This schedule belongs to a different month. Restore its original month or replace the schedule.")
+            return
+        st.info("Schedule edited. Run the safety check again.")
+    st.caption(S.get("schedule_label","Manual simulation")+" · "+date(year,month,1).strftime("%B %Y"))
     if st.button("Run safety check",type="primary"):
         try:
             events=c.prepare(rows,year,month)
@@ -92,16 +117,13 @@ def safety(app):
             st.error(str(exc))
             return
         S.simulation=dict(result=result,events=events,settings=S.settings,rows=rows)
+        ui.reveal_results()
         S.pop("fee_result",None)
         S.pop("trial",None)
     sim=S.get("simulation")
-    if sim and (sim["settings"]!=S.settings or sim["rows"]!=rows):
-        S.pop("simulation")
-        S.pop("trial",None)
-        S.pop("fee_result",None)
-        st.info("Schedule edited. Run the safety check again.")
-    elif sim:
-        show(app,sim)
+    if sim:
+        with results:
+            show(app,sim)
 
 
 def ledger_table(sim):
@@ -118,26 +140,32 @@ def show(app,sim):
     from .reports import personal_report
     r=sim["result"]
     ui.section("Your simulated month","Payment readiness")
+    st.caption(S.get("schedule_label","Manual simulation")+" · "+date(*sim["settings"][:2],1).strftime("%B %Y")+
+               (" · Income first" if sim["settings"][3] else " · Debits first"))
     for e in sim["events"]:
         if e["day"]!=e["original"]:
             st.text(f'{e["name"]} · day {e["original"]} moved to month end on day {e["day"]}.')
     ui.cards([(label,str(r[k]) if k=="bounces" else money(r[k]),context,helptext)
         for label,k,context,helptext in [
-        ("Opening","opening","Starting balance","Funds before all events."),
-        ("Closing","closing","After events","Unpaid events are skipped."),
-        ("Scheduled","scheduled","Automatic payments","All requested automatic payments."),
+        ("Closing cash","closing","After funded events","Skipped payments do not reduce cash."),
+        ("Outstanding","outstanding","Unpaid automatic payments","Full value of bounced payments."),
+
         ("Bounces","bounces","Simulated","Unaffordable automatic payments."),
-        ("Extra opening funds","buffer","All obligations","Minimum top-up to cover every debit."),
-        ("Outstanding","outstanding","Skipped payments","Full value of bounced payments.")]])
-    ready=ui.fmt(r["readiness"]) if r["payments"] else "Not applicable"
-    ui.note(f'Readiness · {ready} · {r["paid"]} of {r["payments"]} scheduled payments covered.',
-        f'AutoPay-only extra opening funds · {money(r["auto_buffer"])}. Lowest simulated balance · {money(r["minimum"])}.',
-        f'Income · {money(r["income"])}. Planned expenses · {money(r["expenses"])}. Unfunded expenses · {money(r["unfunded"])}.')
-    ui.badges([(f'{r["paid"]} paid',ui.GREEN),(f'{r["bounces"]} simulated bounces',ui.CORAL),
-               (f'{money(r["unfunded"])} unfunded expenses',ui.ORANGE)])
+        ("Extra opening funds","buffer","All obligations","Minimum top-up to cover every debit.")]])
+    ui.cards([("Payment readiness",ui.fmt(r["readiness"]),f'{r["paid"]} of {r["payments"]} paid',"Share of automatic payments covered at due time."),
+              ("Scheduled AutoPay",money(r["scheduled"]),"All automatic payments","Includes bounced payments."),
+              ("Unfunded expenses",money(r["unfunded"]),"Planned spending","Skipped planned expenses, separate from automatic payments."),
+              ("Total income",money(r["income"]),"Opening cash "+money(r["opening"]),"Income excludes cash already available.")])
+    if r["outstanding"] or r["unfunded"]:
+        st.warning("Cash can remain positive because unpaid debits were skipped. No retry or second deduction is assumed.")
+    st.caption("Extra opening funds cover the largest temporary deficit if every automatic payment and planned expense is paid on time. Fees are separate.")
+    st.caption(f'AutoPay-only extra opening funds · {money(r["auto_buffer"])}  |  Lowest cash · {money(r["minimum"])}  |  Planned expenses · {money(r["expenses"])}')
     if r["difficulties"]:
         problem=next(x for x in r["ledger"] if x["Shortfall"])
         st.text(f'First difficulty · day {problem["Day"]} · {problem["Event"]} · {problem["Explanation"]}')
+    with st.container(horizontal=True):
+        app.link("dates","Try a different due day","trydate","primary")
+        app.link("fees","Estimate fees","tryfees","secondary")
     if r["ledger"]:
         with ui.block("Balance after each event","Unpaid items leave cash available. They remain outstanding without a retry."):
             fig=go.Figure()
@@ -156,9 +184,6 @@ def show(app,sim):
             fig.update_yaxes(tickprefix="₹")
             ch.draw(fig,370)
             ui.table(ledger_table(sim),hide_index=True)
-    with st.container(horizontal=True):
-        app.link("dates","Try a different due day","trydate","primary")
-        app.link("fees","Estimate fees","tryfees","secondary")
     personal_report(sim,ledger_table(sim))
 
 
@@ -198,11 +223,15 @@ def dates(app):
     fig.add_vline(x=current,line_dash="dot",annotation_text="Current",annotation_position="top left" if current>14 else "top right",
                   annotation_bgcolor="#29292B",annotation_yshift=-20)
     fig.update_xaxes(title="Hypothetical day",range=[0,max(current,28)+1])
+    if sweep.Buffer.nunique()==1:
+        # A flat buffer should not suggest sub-rupee swings from Plotly's auto range.
+        fig.update_yaxes(range=[0,max(1,1.15*best/100)])
     fig.update_yaxes(tickprefix="₹")
     fig.add_vline(x=day,line_color=ui.BLUE,line_width=1.5)
     with plot,ui.block("Required opening buffer",f"Selected day · {day}"):
         ui.cards([("Buffer",money(trial.Buffer),"All obligations","Minimum extra opening balance."),
-                  ("Closing",money(trial.Closing),"After events","Balance on the simulated path.")])
+                  ("Closing cash",money(trial.Closing),"After events","Balance on the simulated path."),
+                  ("Outstanding",money(trial.Outstanding),"Unpaid automatic payments","Skipped payments remain due.")])
         ch.draw(fig,350)
     display=sweep.copy()
     for col in ["Buffer","Closing","Outstanding","Unfunded"]:
@@ -226,9 +255,10 @@ def fees(app):
         amounts=[col.number_input(k+" per occurrence (₹)",0.,1e12,0.,step=1.,key=f"{k}{token}") for col,k in
                  zip([st]*3,["Bank fee","Lender fee","Other charges"])]
         costs=c.fees(n,*amounts,override)
-    with summary,ui.block("Total potential fee",f'{costs["Count"]} occurrences'):
+    occurrences=str(costs["Count"])+(" occurrence" if costs["Count"]==1 else " occurrences")
+    with summary,ui.block("Total potential fee",occurrences):
         st.html(f'<div class="total">{money(costs["Total"])}</div>')
-        ui.cards([(k,money(v),f'{costs["Count"]} occurrences',"Count multiplied by your entered fee.") for k,v in list(costs.items())[1:-1]])
+        ui.cards([(k,money(v),occurrences,"Count multiplied by your entered fee.") for k,v in list(costs.items())[1:-1]])
     st.caption("Enter zero for any fee that does not apply. Actual charges depend on agreements, waivers and institution policies.")
     S.fee_result=pd.DataFrame([{"Occurrences":costs["Count"],"Manual override":override is not None,
         **{k:money(v) for k,v in list(costs.items())[1:]},**dict(zip(["Bank ₹","Lender ₹","Other ₹"],amounts))}])

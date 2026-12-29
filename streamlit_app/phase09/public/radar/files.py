@@ -1,6 +1,7 @@
 """Bounded in-memory template readers. Original row numbers survive validation."""
 import csv
 import io
+from itertools import groupby
 import re
 import zipfile
 from datetime import datetime,date
@@ -99,6 +100,11 @@ def xlsx_rows(data):
                     tag=node.tag.rsplit("}",1)[-1]
                     if tag in {"f","externalReference","definedName","formula"} or node.get("TargetMode","").lower()=="external":
                         raise UploadError("Use plain cells without formulas, named ranges or external links.")
+                    if (tag in {"sheetProtection","protectedRange"} or
+                            (tag=="workbookProtection" and any(v.lower() not in {"0","false",""} for v in node.attrib.values()))):
+                        raise UploadError("Protected workbook or worksheet. Use an unprotected template copy.")
+                    if tag in {"mergeCell","chartsheet"} or (tag=="sheet" and node.get("state","visible")!="visible"):
+                        raise UploadError("Use one visible plain worksheet without merged cells or chart sheets.")
                     if tag=="row":
                         # Include gaps exactly as the worksheet reader does. Never expand a sparse sheet here.
                         last_row=max(last_row,int(node.get("r","0")))
@@ -126,7 +132,11 @@ def read_file(filename,data):
     if len(data)>MAX_BYTES:
         raise UploadError(f"File size is {len(data):,} bytes. The limit is {MAX_BYTES:,} bytes (2 MiB).")
     ext=Path(filename).suffix.lower()
-    if ext not in (".csv",".xlsx") or (ext==".xlsx")!=data.startswith(b"PK\x03\x04"):
+    if ext==".xlsx" and data.startswith(bytes.fromhex("D0CF11E0")):
+        raise UploadError("Encrypted or legacy workbook. Save an unprotected XLSX copy.")
+    if ext not in (".csv",".xlsx"):
+        raise UploadError("Unsupported file type. Choose a UTF-8 CSV or a plain XLSX worksheet.")
+    if (ext==".xlsx")!=data.startswith(b"PK\x03\x04"):
         raise UploadError("Choose a UTF-8 CSV or a genuine XLSX workbook.")
     rows=[]
     try:
@@ -182,7 +192,7 @@ def validate(frame,period=None,mapping=None):
     fields=EVENTS if period else ATTEMPTS
     if not set(required)<=set(frame.columns):
         raise ValueError("Missing columns · "+", ".join(k for k in required if k not in frame.columns))
-    data=frame.reindex(columns=fields,fill_value="").fillna("").astype(str)
+    data=frame.reindex(columns=fields,fill_value="").astype("string").fillna("").astype(str)
     if period:
         def canonical(row):
             try:
@@ -192,7 +202,7 @@ def validate(frame,period=None,mapping=None):
                 return tuple(row)
         duplicates=data.apply(canonical,axis=1).duplicated(keep=False)
     else:
-        duplicates=data.duplicated(["attempt_id"],keep=False)
+        duplicates=data.attempt_id.ne("") & data.duplicated(["attempt_id"],keep=False)
     accepted=[]
     notes=[]
     for i,record in enumerate(data.to_dict("records")):
@@ -222,13 +232,16 @@ def validate(frame,period=None,mapping=None):
                 code=(mapping or {}).get(status,status)
                 record["status"]=code if code in STATUSES else "UNKNOWN"
                 if record["status"]=="UNKNOWN":
-                    review.append("Unknown status")
+                    review.append("Unknown status" if status=="UNKNOWN" else "Unsupported status mapped to UNKNOWN. Map it or correct the file.")
                 category=record["decline_category"].upper()
                 record["decline_category"]=category if category in CATEGORIES else "UNKNOWN"
                 if record["status"]=="FAILED" and record["decline_category"]=="UNKNOWN":
                     review.append("Unclassified failure")
                 if record["attempt_number"]:
-                    record["sequence"]=count(record["attempt_number"])
+                    try:
+                        record["sequence"]=count(record["attempt_number"])
+                    except ValueError:
+                        raise ValueError("Use a whole attempt number starting at 1.") from None
                     if record["sequence"]<1:
                         errors.append("Attempt numbers start at 1")
                 else:
@@ -244,10 +257,11 @@ def validate(frame,period=None,mapping=None):
     if period and len(valid):
         valid["paise"]=valid.paise.astype("int64")
     if not period and len(valid):
-        known=valid[valid.payment_id.ne("")]
-        for _,g in known.groupby("payment_id"):
-            if g.paise.nunique()>1 or (len(g)>1 and (g.sequence.isna().any() or g.sequence.duplicated().any())):
-                notes.extend([i,"Review","Inconsistent amount or incomplete retry order"] for i in g.row)
+        for _,g,problem in histories(valid):
+            if problem:
+                notes.extend([r.row,"Review",problem] for r in g)
+        notes.extend([i,"Review","Missing payment ID. Only attempt analysis is available."]
+                     for i in valid.loc[valid.payment_id.eq(""),"row"])
     issues=pd.DataFrame(notes,columns=["Row","Action","Reason"]).drop_duplicates()
     return valid,issues,int(duplicates.sum())
 
@@ -257,24 +271,84 @@ def breakdown(frame,by):
     done=totals.SUCCESS+totals.FAILED
     totals["Approval %"]=totals.SUCCESS.div(done.where(done>0))*100
     totals["Failure %"]=totals.FAILED.div(done.where(done>0))*100
+    for category in ("BUSINESS","TECHNICAL"):
+        subset=frame.status.eq("FAILED") & frame.decline_category.eq(category)
+        totals[category.title()+" declines"]=frame.loc[subset,by].value_counts().reindex(totals.index,fill_value=0)
     return totals
 
 
+def history_check(group):
+    """A numbered trail determines order even if a file was exported newest first."""
+    if any(pd.isna(r.sequence) for r in group):
+        return "Missing attempt number. Number every attempt from 1."
+    if [r.sequence for r in group]!=list(range(1,len(group)+1)):
+        return "Incomplete or repeated attempt numbers. Use consecutive numbers from 1."
+    if any(a.date>b.date for a,b in zip(group,group[1:])):
+        return "Attempt dates run backwards. Check retry order."
+    if any(pd.isna(r.paise) or r.paise!=group[0].paise for r in group):
+        return "Missing or conflicting amount for this payment."
+    prior=group[:-1]
+    if any(r.status=="SUCCESS" for r in prior):
+        return "Another attempt follows success. Check the payment ID and duplicate outcomes."
+    if any(r.status!="FAILED" for r in prior):
+        return "Earlier pending or unknown outcome. Verify the history before counting a recovery."
+    return ""
+
+
+def histories(data):
+    known=data[data.payment_id.ne("")].sort_values(["payment_id","sequence"],kind="stable")
+    for payment,rows in groupby(known.itertuples(index=False),key=lambda row:row.payment_id):
+        g=list(rows)
+        yield payment,g,history_check(g)
+
+
 def obligations(data,complete=False):
-    """Treat each ID as one obligation. Withhold amounts on incomplete retry histories."""
+    """Only a complete, consistent trail can establish a final value or recovery."""
     results=[]
-    for payment,g in data[data.payment_id.ne("")].groupby("payment_id"):
-        g=g.sort_values(["date","sequence"])
-        seq=g.sequence.tolist()
-        ordered=(len(g)==1 or (g.sequence.isna().all() and g.date.is_unique) or
-                 (g.sequence.notna().all() and not g.sequence.duplicated().any() and g.sequence.is_monotonic_increasing))
-        final=g.status.iloc[-1] if ordered else "AMBIGUOUS"
-        settled_before=g.iloc[:-1].status.eq("SUCCESS").any()
-        recovered=final=="SUCCESS" and g.iloc[:-1].status.eq("FAILED").any() and not settled_before
-        sequence_ok=seq==list(range(1,len(g)+1)) or (g.sequence.isna().all() and g.date.is_unique)
-        reliable=(complete and sequence_ok and g.paise.notna().all()
-                  and g.paise.nunique()==1 and final in ("FAILED","SUCCESS")
-                  and not settled_before and g.status.isin(["SUCCESS","FAILED"]).all())
-        results.append({"Payment":payment,"Attempts":len(g),"Latest":final,"Recovered":recovered,
-                        "Value":int(g.paise.iloc[0]) if reliable else None})
-    return pd.DataFrame(results,columns=["Payment","Attempts","Latest","Recovered","Value"])
+    for payment,g,problem in histories(data):
+        final=g[-1].status if not problem else "AMBIGUOUS"
+        trusted=complete and not problem
+        closed=trusted and final in ("SUCCESS","FAILED")
+        results.append({"Payment":payment,"Attempts":len(g),"Latest":final,
+                        "Recovered":bool(closed and final=="SUCCESS" and len(g)>1),
+                        "Value":int(g[0].paise) if closed else None,
+                        "Review":problem})
+    return pd.DataFrame(results,columns=["Payment","Attempts","Latest","Recovered","Value","Review"])
+
+
+def history_summary(data,complete):
+    """One result for the cards, drill-down tables and downloads. Amounts are in paise."""
+    counts=data.status.value_counts().reindex(STATUSES,fill_value=0)
+    done=int(counts.SUCCESS+counts.FAILED)
+    yes=data.status.eq("SUCCESS")
+    no=data.status.eq("FAILED")
+    def value(amounts):
+        return sum(map(int,amounts)) if amounts.notna().all() else None
+    ledger=obligations(data,complete)
+    trustworthy=complete and data.payment_id.ne("").all() and not ledger.Review.ne("").any()
+    success=ledger.Latest.eq("SUCCESS")
+    failed=ledger.Latest.eq("FAILED")
+    classified=data.loc[no,"decline_category"].value_counts()
+    bd=int(classified.get("BUSINESS",0))
+    td=int(classified.get("TECHNICAL",0))
+    recoveries=int(ledger.Recovered.sum())
+    totals={
+        "Attempts":len(data),"Unique obligations":len(ledger) if trustworthy else None,
+        "Completed":done,"Successful":int(counts.SUCCESS),"Failed":int(counts.FAILED),
+        "Pending":int(counts.PENDING),"Unknown":int(counts.UNKNOWN),
+        "Approval rate":100*int(counts.SUCCESS)/done if done else None,
+        "Failure rate":100*int(counts.FAILED)/done if done else None,
+        "Business declines":bd,"Technical declines":td,"Other / unknown failures":int(no.sum())-bd-td,
+        "Attempted value":value(data.paise),"Successful attempt value":value(data.loc[yes,"paise"]),
+        "Failed attempt value":value(data.loc[no,"paise"])}
+    grouped={
+        "First-attempt successes":int((success & ledger.Attempts.eq(1)).sum()),
+        "Successful retries":recoveries,"Confirmed recoveries":recoveries,
+        "Unresolved obligations":int((~success).sum()),"Last outcome failed":int(failed.sum()),
+        "Pending / uncertain obligations":int((~(failed|success)).sum()),
+        "Successful obligations":value(ledger.loc[success,"Value"]),
+        "Recovered value":value(ledger.loc[ledger.Recovered.eq(True),"Value"]),
+        "Outstanding after failure":value(ledger.loc[failed,"Value"]),
+        "Repeat attempts":len(data)-len(ledger)}
+    totals.update({k:v if trustworthy else None for k,v in grouped.items()})
+    return totals,ledger

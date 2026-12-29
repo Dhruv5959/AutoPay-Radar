@@ -1,7 +1,16 @@
 # AutoPay Radar
 
-The current local release is **Phase 05D, Stage 1**. Use the v2 master, MySQL objects ending in `_05d`, [consolidated SQL](sql/AutoPay_Radar_Analysis.sql) and the [05D handoff](reports/Phase_05D_Astra_Handoff.md). The unversioned MySQL objects and earlier notebooks preserve historical results.
+The frozen local data release is **06E**, covering January 2025 through November 2026. Start with the [release index](reports/Current_Analytical_Release.md) and [review](releases/06E/reports/Phase_3B_Review.md). Use the v4 workbook, the [Phase 3C Power BI presentation](powerbi/Phase_3C/AutoPay_Radar_3C.pbip) and MySQL views ending in _06e. The [private application](streamlit_app/phase09/private/README.md) reads the same local release.
 
-Run `python -m src.recovery` to check the evidence, `python -m src.release_05d` for the reconciled local analysis and `python -m src.run_eda` for the current notebook. The existing local MySQL instance must be available for the latter two commands. Run `python -m pytest -q` for regression checks.
+Use the repository environment and local MySQL instance. The preserved evidence is required. Run the following from the repository root for the existing data pipeline. Preserve the frozen files. Use an isolated recovery copy for a rebuild.
 
-Keep all workbooks, evidence, extracts, reports and notebooks private. Volume weighting and publication remain blocked.
+```powershell
+python -m src.phase06e
+python -m src.release_06e
+python -m src.analysis_06e
+python -m pytest -q
+```
+
+The first step checks the pinned evidence and reopens the workbook. The second loads empty versioned tables or reconciles the existing ones. The third compares 06D and 06E. The [Phase 3C handoff](powerbi/Phase_3C/Phase_3C_Handoff.md) covers current Power BI checks and rollback. The earlier review documents private app QA.
+
+Keep all banking data, local evidence, notebooks, results and screenshots private. Volume weighting and publication remain blocked. Earlier analytical releases remain available for historical checks.

@@ -88,7 +88,7 @@ class Workspace:
         self.names = sorted(self.e.bank.unique())
         self.defaults = m.profiles(self.panel).sort_values("approval",ascending=False).index[::4][:3].tolist()
         self.disclosure = ("Interactive portfolio demonstration using synthetic data." if self.demo
-                           else "Private analysis · Local use only · Distribution restricted")
+                           else self.raw.attrs.get("disclosure", "Private analysis · Local use only · Distribution restricted"))
 
     def go(self, page):
         if hasattr(self,"menu"):
@@ -100,7 +100,7 @@ class Workspace:
             self.go(page)
 
     def header(self,name,question,tag="Workspace"):
-        context=ui.period(self.dates) if self.names else "Manual mode"
+        context=("Full calendar · "+ui.period(self.dates)) if self.names else "Manual mode"
         if name in ("Payment Planner","Scenario Comparison","AutoPay Safety Check","Due-Date Simulator","Bounce Fee Calculator","Payment History Analysis"):
             context="Session only"
         st.html(f'<div class="pageintro"><div><h1 class="pagehead">{name}</h1>'
@@ -111,7 +111,9 @@ class Workspace:
         bounds = S.get("keep_period",(dates[0],dates[-1]))
         a,b = st.select_slider("Reporting period",options=dates,
             value=bounds,key=widget_key("period"),on_change=persist,args=("period",))
-        return self.dates[dates.index(a):dates.index(b)+1]
+        selected=self.dates[dates.index(a):dates.index(b)+1]
+        st.html(f'<div class="period">Selected · {ui.period(selected)} · {len(selected)} month{"s" if len(selected)!=1 else ""}</div>')
+        return selected
 
     def filters(self, *, scope=False, compact=False):
         with st.container(border=True):
@@ -142,31 +144,48 @@ class Workspace:
         return dates,e,panel
 
     def sidebar(self,route):
-        groups = [
-            ("For businesses","work_outline",[1,9,2,3,4,5,11,10]),
-            ("For individuals","person_outline",[12,13,14]),
-            ("Data and research","monitoring",[6,7,15]),
-            ("Project","help_outline",[8,16]),
+        # The original page slugs remain deep-linkable. A tool belongs to one workspace.
+        groups=[
+            ("Home","home","home",("home",)),
+            ("Business Payments","receipt_long","history",("history",)),
+            ("Payment Planner","calculate","planner",("planner","plans")),
+            ("Personal AutoPay","calendar_month","safety",("safety","dates","fees")),
+            ("Bank Intelligence","monitoring","overview",("overview","explorer","compare","radar","declines","quality")),
         ]
-        self.menu = st.sidebar.empty()
+        self.menu=st.sidebar.empty()
         with self.menu.container(),st.container(key="sidebar",gap="small"):
-            st.html('<div class="mark">'+ui.svg_image((ui.ASSETS/"logo.svg").read_text())+'</div>')
-            self.link("home","Home","top_home","secondary" if route else "primary",":material/home:")
-            for i,(group,symbol,indices) in enumerate(groups):
-                active = any(route==PAGES[j][0] for j in indices)
-                with st.container(key=f"rail_{i}_{'on' if active else 'off'}"):
-                    with st.popover(group,help=group,icon=f":material/{symbol}:",width="stretch"):
-                        with st.container(key=f"navgroup{i}",gap="small"):
-                            ui.title(group)
-                            for index in indices:
-                                slug,name,icon,_=PAGES[index]
-                                if st.button(name,icon=f":material/{icon}:",type="primary" if slug==route else "tertiary",
-                                             width="stretch",key="nav_"+slug):
-                                    self.go(slug)
-                            if i==1:
-                                self.link("explorer","Bank Context","bank_context",icon=":material/account_balance:")
+            ui.brand()
+            st.html('<div class="navlabel">Workspace</div>')
+            for name,icon,slug,members in groups:
+                active=(route or "home") in members
+                self.link(slug,name,"nav_"+slug,"primary" if active else "tertiary",f":material/{icon}:")
             st.divider()
-            self.link("home","Return to Home","return",icon=":material/arrow_back:")
+            st.html('<div class="navlabel">Reference</div>')
+            for slug,name,icon in [("methodology","Methodology","menu_book"),("sources","Sources","database"),
+                                   ("about","About","info"),("privacy","Privacy & FAQ","lock")]:
+                self.link(slug,name,"nav_"+slug,"primary" if route==slug else "tertiary",f":material/{icon}:")
+        return next(((name,members) for name,_,_,members in groups if (route or "home") in members),
+                    ("Reference",("methodology","sources","about","privacy")))
+
+    def toolbar(self,route):
+        name,members=self.sidebar(route)
+        with st.container(horizontal=True,vertical_alignment="center",key="menubar"):
+            mode="Synthetic demo" if self.demo else "Private · Local only"
+            if not self.demo and name=="Bank Intelligence":
+                mode="Private · Historical data"
+            if self.raw is None:
+                mode="Manual mode"
+            st.html(f'<div class="crumb"><span>{name}</span><span class="source">{mode}</span></div>')
+            st.button("Clear My Data",icon=":material/delete:",on_click=clear_data,
+                      key="clear_session" if route else "clear_home")
+        if len(members)>1:
+            labels={"planner":"Planner","plans":"Compare plans","overview":"Overview","radar":"Performance Radar",
+                    "declines":"Decline Intelligence","quality":"Data Quality","safety":"Safety Check",
+                    "dates":"Due dates","fees":"Bounce fees","sources":"Sources","about":"About"}
+            with st.container(horizontal=True,key="subnav",gap="small"):
+                for slug in members:
+                    label=labels.get(slug,self.pages[slug].title.split(" · ")[0])
+                    self.link(slug,label,"sub_"+slug,"primary" if slug==route else "tertiary")
 
 
 def run(loader, *, demonstration=True, extension=None):
@@ -183,16 +202,7 @@ def run(loader, *, demonstration=True, extension=None):
         app.pages[slug] = st.Page(partial(view,app),title=name+" · AutoPay Radar",
             url_path=slug,default=slug=="home")
     page = st.navigation(list(app.pages.values()),position="hidden")
-    app.sidebar(page.url_path)
-    with st.container(horizontal=True,vertical_alignment="center",key="menubar"):
-        ui.brand()
-        if not page.url_path:
-            app.link("overview","Business Dashboard","hero_dash")
-            app.link("methodology","Methodology","guide")
-            app.link("about","About","about_link")
-        st.html(f'<span class="source">{app.disclosure}</span>')
-        st.button("Clear My Data",icon=":material/delete:",on_click=clear_data,
-                  key="clear_session" if page.url_path else "clear_home")
+    app.toolbar(page.url_path)
     if S.pop("cleared",False):
         st.success("Session cleared. Inputs and saved plans have been reset.")
     page.run()

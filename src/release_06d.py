@@ -167,9 +167,9 @@ def run(load=False):
     print('Master cells',master.size,'SQL',len(extra),'Pandas',len(results))
     return master,frames,results,extra
 
-def consolidated(cursor):
+def consolidated(cursor, script_path=SCRIPT):
     """Run all three read-only sections in the same transaction as the row audit."""
-    script = SCRIPT.read_text(encoding="utf8")
+    script = script_path.read_text(encoding="utf8")
     frames = {}
     for i, (prefix, count) in enumerate([("E", 17), ("V", 19), ("Q", 35)], 1):
         block = script.split(f"# {i} data " if i < 3 else "# 3 business ", 1)[1]
@@ -180,6 +180,9 @@ def consolidated(cursor):
         for n, cmd in enumerate(commands, 1):
             key = f"{prefix}{n:02}"
             check(cmd.lower().startswith(("select ", "with ", "describe ", "show ")), key)
+            if script_path == SCRIPT and cmd.lower() == "show full tables":
+                # The saved 06D inventory predates the additional 06E objects.
+                cmd += " WHERE RIGHT(`Tables_in_autopay_radar`, 4) <> '_06e'"
             frames[key] = normalize(query(cursor, cmd))
     return frames
 

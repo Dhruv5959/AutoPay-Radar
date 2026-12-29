@@ -399,7 +399,7 @@ def summary(book: xlsxwriter.Workbook, frames: dict[str, pd.DataFrame], formats:
     ws.merge_range("B2:H2", "AutoPay Radar     /     Mandate execution", title)
     ws.merge_range(
         "B3:H3",
-        "Top 50 remitter banks     ·     January 2025 to October 2026 inventory     ·     Internal rate analysis only",
+        f"Top 50 remitter banks     ·     January 2025 to {pd.Timestamp(frames['Master_Data'].filename_month.max() + '-01'):%B %Y} inventory     ·     Internal rate analysis only",
         note,
     )
     eligible = frames["Rate_Eligible"]
@@ -466,7 +466,7 @@ def summary(book: xlsxwriter.Workbook, frames: dict[str, pd.DataFrame], formats:
         [
             (
                 "Master_Data",
-                "Active rows across all 22 filename months. Unconfirmed reporting dates are blank.",
+                f"Active rows across all {frames['Master_Data'].filename_month.nunique()} filename months. Unconfirmed reporting dates are blank.",
             ),
             (
                 "Rate_Eligible",

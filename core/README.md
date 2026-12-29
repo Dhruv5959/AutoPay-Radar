@@ -1,31 +1,41 @@
-# AutoPay Radar · 06D learning guide
+# AutoPay Radar · 06E learning guide
 
-**Private practice · January 2025 to October 2026.** A small business wants to know whether reported AutoPay approval improved for the same banks. These historical figures give context. A merchant needs its own attempt history to assess its collections.
+**Private practice · January 2025 to November 2026.** A small business asks whether approval improved for the same banks and whether the improvement lasted. Use the [06E release](../reports/Current_Analytical_Release.md) for historical context. Assess the business’s own collections separately using its payment records.
 
-## Follow one observation
+## Start here
 
-NPCI Top 50 Remitter Banks **Mandate Execution** workbooks → Python validation → [v3 master](../excel/AutoPay_Radar_Master_2025_2026_v3.xlsx) and matching CSV/Parquet → MySQL views and Power BI reporting exports. The [06D Power BI project](../releases/06D/powerbi/AutoPay_Radar_06D.pbip) reads local exports and release files. The private Streamlit app reads the verified snapshot separately. Its demo uses fictional data.
+1. Select `autopay_radar` in MySQL Workbench. Run the [10 SQL questions](../sql/AutoPay_Radar_Core_10_Queries_06E.sql) one at a time. Q9 has two result grids. The [original eight](../sql/AutoPay_Radar_Core_8_Queries_06E.sql) are preserved.
+2. Open [Phase 3C](../powerbi/Phase_3C/AutoPay_Radar_3C.pbip). Run the [20 essential measures](../powerbi/dax/AutoPay_Radar_Core_20_Measures_3C.dax) in DAX Query View without updating the model. Start with **All eligible**, all dates and all banks.
+3. Check the population first. Python validated the mandate execution workbooks and produced the [06E master](../releases/06E/data/processed/AutoPay_Radar_Master_2025_2026.csv). Of 1,150 active rows, 1,045 qualify for rates (90.87%), 101 are provisional and 4 are quarantined. Each eligible bank-month has equal weight. A missing observation stays blank.
 
-Each active row is a source slot. A usable row represents **one bank in one confirmed month**. Python checks the workbook period, duplicate evidence, bank identity and rates. It preserves conflicting records. Of 1,100 slots, 857 qualify for rates (77.91%), 89 are provisional and 154 are quarantined. February, May and July 2026 have zero coverage and blank performance. Never bridge these gaps for monthly changes.
+## Practise in order
 
-## Practise in this order
+| SQL | Business question | Core DAX | What to check |
+|---|---|---|---|
+| Q1 | Data reliability | 01–05 | Reconcile the three statuses to all active rows. |
+| Q2 | Monthly data coverage | 01–05 | Keep all 23 file months. |
+| Q3 | Overall and monthly payment performance | 06–11 | Overall approval 23.58%, business decline 75.60%, technical decline 0.82%. |
+| Q4 | Comparable bank rankings | 12–13, 16 | Rank the 34 banks with all 23 months. |
+| Q5 | Changing bank participation | 17–20 | Compare the changing list with the same banks in both months. |
+| Q6 | Approval movement | 17–20 | Count increases, decreases and ties. Never skip a missing month. |
+| Q7 | May 2025 improvement investigation | 06–07, 17–20 | All 39 original banks improved. Approval rose from 18.39% to 25.76%. |
+| Q8 | Consistency and performance | 12–15 | Low volatility can accompany low approval. Check both. |
+| Q9 | Approval deterioration analysis | 07–09, 17–20 | Use the same bank pairs for all three changes. Read negative contributions as offsets. |
+| Q10 | Sustainability of improvement | 06–07, 10–11 | Follow the original IDs. Recalculate both reference means for the banks visible at each checkpoint. |
 
-Select `autopay_radar` in MySQL Workbench. Run one [core SQL question](../sql/AutoPay_Radar_Core_8_Queries_06D.sql) at a time. Run the [20-measure query](../powerbi/dax/AutoPay_Radar_Core_20_Measures_06D.dax) in 06D DAX Query View without updating the model. Use all dates and clear bank filters for the baseline.
+**Optional DAX practice.** The core measures supply rates, prior months and matched approval. The [two case study queries](../powerbi/dax/AutoPay_Radar_Optional_Q9_Q10_3C.dax) apply the matched bank list to business and technical declines and follow the original IDs beyond May. The **Original 39** filter alone ends in May 2025. No additional measures are required.
 
-| SQL questions | Measures to use | Check |
-|---|---|---|
-| Q1–2 · Eligible share and weakest months | 1–5 · inventory and coverage | Keep all 22 file months. |
-| Q3 · Overall and monthly outcomes | 6–11 · population, rates and counts | Choose All eligible. |
-| Q4 · Comparable bank ranking | 12–13, 16 · bank mean, months and rank | Use 34 banks with all 19 observed months. |
-| Q5–7 · Participation, direction and May 2025 | 17–20 · prior rate, change and matched banks | Count changes by sign. Choose Original 39 for Q7. |
-| Q8 · Approval and stability | 12–15 · bank mean, months, volatility and peers | Compare each bank against both panel means. |
+## Five ways to think about the data
 
-## Three findings to explain
+- **Descriptive** asks what happened. Q3 summarises observed rates.
+- **Diagnostic** asks what moved alongside the change. Q9 separates decline categories without claiming a cause.
+- **Comparative** asks how results differ on a fair basis. Q5 compares two ways of selecting banks.
+- **Cohort** analysis follows a group defined at the start. Q7 identifies banks observed throughout January–May 2025.
+- **Longitudinal** analysis tracks change over time. Q10 revisits those banks at seven dates.
 
-1. **Outcomes.** Across eligible rows, approval averaged 23.70%, business decline 75.53% and technical decline 0.77%.
-2. **Membership.** In November 2025 the changing list rose 0.734 percentage points (pp). Among 42 matched banks, approval fell 0.210 pp.
-3. **Comparability.** All 39 banks reporting throughout January–May 2025 improved from April to May. Mean approval rose from 18.39% to 25.76% (+7.37 pp). The cause remains unknown.
+## Two results to explain aloud
 
-**Why four averages?** Giving each of 857 rows one vote yields 23.70%. Averaging 19 monthly means gives each month equal influence (23.84%). Averaging 56 bank means gives a short history the same influence as a long one (22.70%). Restricting to the 34 complete histories changes membership to 646 rows (24.72%).
+- **Q9.** In March 2026 approval fell 1.34 percentage points (pp). Business declines rose 1.57 pp while technical declines fell 0.23 pp. Check the [monthly results](../reports/core_06e/Q9_monthly.csv) and [bank ranks](../reports/core_06e/Q9_banks.csv). Small net changes can produce huge ratios.
+- **Q10.** In November 2026, 34 of 36 observable banks were above April 2025. Three original banks were unavailable. The group kept 42.67% of its original mean gain. The [checkpoint results](../reports/core_06e/Q10_checkpoints.csv) also show 43.16% for the 35 banks present on all seven dates.
 
-**Limits.** Volume units and reuse authorization remain unverified throughout. Keep results local. Never convert these rates into transaction counts, customers, guaranteed collections or revenue losses. See the [release index](../reports/Current_Analytical_Release.md) for evidence.
+Volume units and reuse rights remain unverified. Keep results local. Rates alone cannot establish customer counts, guaranteed collections or lost revenue.

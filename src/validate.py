@@ -32,7 +32,7 @@ def source_review(root, files):
     return updated
 
 
-def validate(frame, review):
+def validate(frame, review, periods_allowed=PERIODS):
     d = frame.merge(review, on=KEY, how="left", validate="many_to_one")
     d[EVIDENCE] = d[EVIDENCE].fillna("")
     lineage = (d.source_row.gt(0) & d.source_hash.str.fullmatch("[0-9a-f]{64}")
@@ -45,7 +45,7 @@ def validate(frame, review):
     bank_present &= d.bank_name_type.eq("s") | d.bank_name_type.eq("inlineStr")
     d["structural_valid"] = bank_present & ~d.file_codes.str.contains(
         "MISSING_OR_DUPLICATE_HEADER|UNCONFIRMED_TABLE|MULTIPLE_TABLES")
-    agreed = d.filename_month.isin(PERIODS) & d.filename_month.eq(d.heading_month)
+    agreed = d.filename_month.isin(periods_allowed) & d.filename_month.eq(d.heading_month)
     excluded = d.duplicate_codes.eq("SUPERSEDED")
     d["source_verified"] = (agreed & d.verified_month.eq(d.heading_month)
                             & d.source_evidence.ne("") & d.file_codes.eq("") & ~excluded)

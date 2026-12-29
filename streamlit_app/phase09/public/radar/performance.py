@@ -10,7 +10,7 @@ STATUS = {"Eligible":ui.GREEN,"Provisional":ui.AMBER,"Quarantined":ui.CORAL}
 
 
 def rate_cards(e):
-    return [("Avg. approval rate" if k=="approval" else m.METRICS[k],ui.fmt(e[k].mean()),f"{len(e):,} observations",
+    return [("Avg. approval rate" if k=="approval" else m.METRICS[k],ui.fmt(e[k].mean()),f"{len(e):,} observation"+("s" if len(e)!=1 else ""),
              "Unweighted mean of eligible bank-month rates in this selection.") for k in m.RATES]
 
 
@@ -22,30 +22,32 @@ def available(e):
 
 
 def overview(app):
-    app.header("Business Dashboard","Execution performance across reporting banks and periods.")
+    app.header("Bank Intelligence",("Synthetic bank simulation" if app.demo else "Historical mandate execution across banks")+
+               " · Unweighted bank averages. View your own results in Payment History Analysis.")
     primary,context = st.columns([1.95,1])
     with context:
         dates,e,panel = app.filters(scope=True,compact=True)
         active = app.raw[app.raw.month.isin(dates)]
         share = active.status.eq("Eligible").mean()*100
-        ui.cards([("Eligible banks",e.bank.nunique(),f"{e.month.nunique()} observed months","Distinct eligible institutions after filters."),
+        ui.cards([("Eligible banks",e.bank.nunique(),f"{e.month.nunique()} observed month"+("s" if e.month.nunique()!=1 else ""),"Distinct eligible institutions after filters."),
                   ("Coverage",ui.fmt(share),"All banks in period","Eligible rows divided by all active rows for the selected file dates. Independent of bank and cohort.")])
     if e.empty:
         with primary:
             available(e)
+            ch.series(m.monthly(e,dates),height=290)
         return
     monthly = m.monthly(e,dates)
     ref = m.benchmarks(panel)
     stats = m.profiles(m.balanced(e,app.rank_dates))
     best = monthly.approval.idxmax()
-    moves = m.changes(e,dates)["Matched banks"].dropna()
+    moves = m.changes(e,dates)["Matched banks"]
     with primary, ui.block("Monthly performance","Unweighted outcomes · Blank months have no eligible observations"):
         ui.cards(rate_cards(e))
         ch.series(monthly,height=290)
-        if len(moves):
+        if pd.notna(moves.iloc[-1]):
             ui.badges([(f"{ui.pp(moves.iloc[-1])} matched approval · {ui.stamp(moves.index[-1])}",ui.BLUE)])
         else:
-            st.caption("No consecutive matched periods.")
+            st.caption("Matched approval change · N/A for the final month in this selection.")
     a,b,c = st.columns([1,1,1.18])
     with a,ui.block("Selection insights","Approval distribution · Eligible bank-months"):
         ui.note(f"Approval peaked at {ui.fmt(monthly.loc[best,'approval'])} in {ui.stamp(best)}.",
@@ -67,18 +69,33 @@ def overview(app):
 def explorer(app):
     app.header("Bank Explorer","Investigate one institution against its reporting peers.")
     dates,e,panel = app.filters()
-    bank = app.select("explore","Search banks",app.names,app.defaults[0])
+    names = sorted(app.raw.source_label.dropna().unique()) if "source_label" in app.raw else app.names
+    bank = app.select("explore","Search banks",names,app.defaults[0])
     one = e[e.bank.eq(bank)]
-    if not available(one):
-        return
-    stats = m.classify(m.profiles(one),m.benchmarks(panel)).iloc[0]
+    flags = m.availability(app.raw,bank,dates)
+    n = one.month.nunique()
+    stats = m.classify(m.profiles(one),m.benchmarks(panel)).reindex([bank]).iloc[0]
     caption = "Complete panel" if bank in set(panel.bank) else "Partial history · indicative classification"
-    ui.title(bank,f"{ui.period(sorted(one.month))} · {stats.group} · {caption}")
+    context = (f"{stats.group} · {caption}" if n>=2 else "Classification unavailable")
+    if bank not in app.names:
+        context = "Source label only · No verified eligible history"
+    ui.title(bank,f"{ui.period(dates)} · {context}")
     st.caption("Bank context describes aggregate outcomes. Personal readiness uses only your own events.")
+    missing = flags[flags.code.ne("E")]
+    with st.expander(f"Eligible reporting months · {n} of {len(dates)}     "
+                     f"Reporting coverage · {n/len(dates):.2%}     Unavailable months · {len(missing)}"):
+        st.caption("Gaps say nothing about transaction volume or whether a bank was operating.")
+        if missing.empty:
+            st.write("Eligible in every selected month.")
+        for reason, group in missing.groupby("reason",sort=False):
+            st.write(" · ".join(group.index.strftime("%b %Y")))
+            st.caption(reason)
+    if one.empty:
+        st.info("N/A · No eligible observation for this selection. Only the separate peer series may have values.")
     ui.cards(rate_cards(one)+[
         ("Volatility",ui.fmt(stats.sd," pp"),"Population SD","Requires two observed months."),
         ("Peer gap",ui.pp(stats.gap),"Balanced reference","Bank mean less period benchmark in percentage points."),
-        ("Eligible months",int(stats.months),f"of {len(dates)} calendar months","Observed months with eligible rates.")])
+        ("Eligible months",n,f"of {len(dates)} calendar months","Observed months with eligible rates.")])
     table = m.detail(e,bank,dates)
     a,b = st.columns(2)
     with a,ui.block("Approval history"):
@@ -93,18 +110,22 @@ def explorer(app):
     with ui.block("Approval heatmap","Lighter gray indicates higher approval · Blank cells are unavailable"):
         ch.heat(table[["approval"]].T.rename(index={"approval":"Approval"}))
     moves = table.change.dropna()
-    insights = [f"Highest approval was {ui.fmt(table.approval.max())} in {ui.stamp(table.approval.idxmax())}. Lowest was {ui.fmt(table.approval.min())} in {ui.stamp(table.approval.idxmin())}."]
+    insights = []
+    if n:
+        insights.append(f"Highest approval was {ui.fmt(table.approval.max())} in {ui.stamp(table.approval.idxmax())}. Lowest was {ui.fmt(table.approval.min())} in {ui.stamp(table.approval.idxmin())}.")
     for label,direction in [("increase",1),("decrease",-1)]:
         if (moves*direction).gt(0).any():
             t = (moves*direction).idxmax()
             insights.append(f"Largest monthly {label} was {ui.pp(moves[t])} in {ui.stamp(t)}.")
-    insights.append(f"Mean gap to other reporters on observed dates was {ui.pp(table.gap.mean())}.")
-    ui.note(*insights)
+    if table.gap.notna().any():
+        insights.append(f"Mean gap to other reporters on observed dates was {ui.pp(table.gap.mean())}.")
+    if insights:
+        ui.note(*insights)
     labels = ["Approval %","Business %","Technical %","Prior %","Change pp","Other banks %","Gap pp"]
     table.columns = labels
     table.index = table.index.strftime("%Y-%m")
     table.index.name = "Month"
-    st.dataframe(table.style.format("{:.2f}",na_rep="—").map(
+    st.dataframe(table.style.format("{:.2f}",na_rep="N/A").map(
         lambda x:"color:#34D399" if x>0 else "color:#FB7185" if x<0 else "",subset=labels[-3::2]),width="stretch")
     if app.demo:
         ui.download(table,"bank_history")
@@ -127,9 +148,15 @@ def compare(app):
     common = mode=="Common months"
     data,shared = m.comparison(e,banks,common)
     st.caption(f"{len(shared)} matched months · {len(dates)} calendar months · " +
-               ("All banks use the same dates." if common else "Each average uses its own available dates. Histories may differ."))
+               ("Summary statistics use shared dates only." if common else "Each average uses its own available dates. Histories may differ."))
+    # Histories retain each bank's own observations, even in matched summary mode.
+    wide = e[e.bank.isin(banks)].pivot(index="month",columns="bank",values="approval").reindex(index=dates,columns=banks)
     if data.empty:
         st.info("No comparable observations. Widen the period, change banks or use individual histories.")
+        with ui.block("Approval trend","Individual histories · No matched summary available"):
+            ch.series(wide,height=355)
+        with ui.block("Approval by month","Blank cells are unavailable"):
+            ch.heat(wide.T)
         return
     if len(shared)<2:
         st.warning("Fewer than two shared months. A matched volatility comparison is unavailable.")
@@ -142,8 +169,7 @@ def compare(app):
         x,y = like.approval.idxmax(),like.approval.idxmin()
         diff = like.approval.max()-like.approval.min()
         ui.note(f"Across {len(shared)} matched months, {x} averaged {diff:.2f} percentage points above {y} in approval." if diff>1e-10 else "Mean approval was equal across common months.")
-    wide = data.pivot(index="month",columns="bank",values="approval").reindex(index=dates,columns=banks)
-    with ui.block("Approval trend","Gaps preserve the calendar distance between observations"):
+    with ui.block("Approval trend","Individual histories · Gaps indicate unavailable months"):
         ch.series(wide,height=355)
     a,b = st.columns(2)
     with a,ui.block("Outcome comparison","Unweighted mean percentages"):
@@ -155,7 +181,7 @@ def compare(app):
         ch.draw(f,390)
     with b,ui.block("Approval and consistency","Reference lines use balanced peers"):
         ch.scatter(stats,ref,compare=True)
-    with ui.block("Approval by month","0–100% · Higher approval appears brighter"):
+    with ui.block("Approval by month","Individual histories · Higher approval appears brighter"):
         ch.heat(wide.T)
     with ui.block("Business versus technical declines","Each point represents one selected institution"):
         f = go.Figure()

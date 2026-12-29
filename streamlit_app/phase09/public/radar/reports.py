@@ -49,3 +49,20 @@ def personal_report(sim,ledger):
             tables[name]=st.session_state[key]
     st.caption("Excel includes the latest due-day and fee calculations run for this schedule.")
     exports("readiness",tables)
+
+
+def history_report(totals,ledger,banks,monthly,label,complete):
+    values={"Mode":label,"Unit":"INR for values, percent for rates. Blank means unavailable.",
+            "Rule":"Only success and failure are completed. Pending and unknown outcomes remain open.",
+            "Limits":"Failed attempts can repeat. Successful attempts do not guarantee settlement."}
+    amounts={"Attempted value","Successful attempt value","Failed attempt value",
+             "Successful obligations","Recovered value","Outstanding after failure"}
+    values.update({k:(v/100 if k in amounts and v is not None else v) for k,v in totals.items()})
+    tables={"Summary":summary(values),"Banks":banks.reset_index(),"Monthly":monthly.reset_index()}
+    if len(ledger):
+        detail=ledger.copy()
+        detail["Final amount INR"]=detail.pop("Value")/100
+        if not complete:
+            detail=detail.drop(columns="Recovered")
+        tables["Obligations"]=detail
+    exports("payment_history",tables)

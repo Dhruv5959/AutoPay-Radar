@@ -10,15 +10,15 @@ def declines(app):
     app.header("Decline Intelligence","Separate business and technical outcomes from shifts in reporting membership.","Analytics")
     dates,e,_ = app.filters(scope=True)
     if not available(e):
+        ch.series(m.monthly(e,dates)[["business","technical"]])
         return
     movement = m.changes(e,dates)
-    valid = movement.dropna(subset=["Matched banks"])
-    latest = valid.iloc[-1] if len(valid) else None
-    label = f"{ui.stamp(latest.name)} · {int(latest.Pairs)} pairs" if latest is not None else "No adjacent pairs"
+    latest = movement.iloc[-1] if movement.Pairs.iloc[-1] else None
+    label = f"{ui.stamp(latest.name)} · {int(latest.Pairs)} pairs" if latest is not None else "No pair for final month"
     ui.cards([("Business decline",ui.fmt(e.business.mean()),"Eligible observations","Unweighted mean business decline."),
               ("Technical decline",ui.fmt(e.technical.mean()),"Eligible observations","Unweighted mean technical decline."),
-              ("Matched change",ui.pp(latest["Matched banks"]) if latest is not None else "—",label,"Average matched approval change over the latest available adjacent pair."),
-              *[(f"Approval {k.lower()}",int(latest[k]) if latest is not None else "—",label,"Banks with this direction of approval change.") for k in ["Increases","Decreases"]]])
+              ("Matched change",ui.pp(latest["Matched banks"]) if latest is not None else "N/A",label,"Matched approval change for the last two selected calendar months."),
+              *[(f"Approval {k.lower()}",int(latest[k]) if latest is not None else "N/A",label,"Banks with this direction of approval change.") for k in ["Increases","Decreases"]]])
     rates = m.monthly(e,dates)
     stats = m.profiles(m.balanced(e,app.rank_dates))
     for col,key in zip(st.columns(2),["business","technical"]):
@@ -79,7 +79,7 @@ def quality(app):
         for k,color in zip(["Eligible","Excluded"],["#77777C",ui.ORANGE]):
             f.add_bar(name=k,x=matrix.index,y=matrix[k],marker_color=color)
         f.update_layout(barmode="stack")
-        f.update_xaxes(type="date",tickformat="%b %y",nticks=8)
+        ch.month_axis(f,matrix.index)
         ch.draw(f)
     a,b=st.columns(2)
     with a,ui.block("Issues on Held Records","Provisional and quarantined observations only. Issue categories may overlap."):
@@ -104,10 +104,14 @@ def quality(app):
         st.caption("Source verification confirms period and provenance. Rate eligibility adds identity and numeric checks. Volume eligibility requires verified units. Publication requires separate authorization.")
     with ui.block("Bank-month availability","Held marks identifiable exclusions. A blank identity is never assigned to a bank."):
         chosen = st.multiselect("Filter institutions",app.names,placeholder="All eligible institutions")
-        marks = data.assign(flag=data.status.eq("Eligible").astype(int)+2)
-        table = marks.pivot_table(index="bank",columns="month",values="flag",aggfunc="max")
-        table = table.reindex(index=chosen or app.names,columns=app.dates).fillna(0)
-        table.loc[:,matrix.index[matrix.Verified.eq(False)]]=1
+        if app.demo:
+            marks = data.assign(flag=data.status.eq("Eligible").astype(int)+2)
+            table = marks.pivot_table(index="bank",columns="month",values="flag",aggfunc="max")
+            table = table.reindex(index=chosen or app.names,columns=app.dates).fillna(0)
+            table.loc[:,matrix.index[matrix.Verified.eq(False)]]=1
+        else:
+            table = pd.DataFrame({bank:m.availability(data,bank,app.dates).code.map(
+                {"A":0,"U":1,"Q":2,"P":2,"E":3}) for bank in chosen or app.names}).T
         ch.heat(table,availability=True)
     with ui.block("Source verification matrix"):
         matrix.index = matrix.index.strftime("%Y-%m")

@@ -20,6 +20,7 @@ def prefix():
 
 
 def change(**values):
+    S.pop("result",None)
     S.business = {**S.get("business",{}),**values}
     S.revision = S.get("revision",0)+1
     st.rerun()
@@ -93,11 +94,10 @@ def mix_editor(app,draft,history,n):
 
 def planner(app):
     from .benchmarks import historical_inputs
-    app.header("Payment Planner","Estimate approvals and declines for your next collection cycle.","For businesses")
-    st.html('<div class="steps"><span>Business information</span><span>Payment assumptions</span><span>Bank distribution · optional</span><span>Results</span></div>')
+    app.header("Payment Planner","Estimate approvals using an assumed rate, a bank mix or your uploaded history.","For businesses")
     draft = S.setdefault("business",{})
     key = prefix()
-    with st.container(horizontal=True):
+    with st.container(horizontal=True,key="planbar",vertical_alignment="center"):
         if st.button("Reset all inputs",icon=":material/restart_alt:"):
             S.business={}
             S.pop("result",None)
@@ -118,9 +118,10 @@ def planner(app):
             methods = ["Quick calculator","Bank distribution","Payment history"]
             method=st.radio("Input method",methods,index=methods.index(draft.get("method",methods[0])),horizontal=True,key=key+"method")
             if method=="Bank distribution":
-                st.caption("Detailed planner · Enter rates or choose matched bank scenarios below.")
+                st.caption("Enter one row per bank. Allocate exactly 100% or the full attempt count. Rates are estimates.")
             draft.update(category=category,period=period,n=n,method=method)
         if method=="Payment history":
+            S.pop("result",None)
             st.info("Review a CSV or XLSX and choose Transfer to planner to use the completed-attempt rate.")
             app.link("history","Open payment history","go_history","primary")
             return
@@ -132,10 +133,10 @@ def planner(app):
             if draft.get("sample"):
                 st.caption("Hypothetical example · editable inputs")
             if method==methods[0]:
-                approval=st.number_input("Observed approval rate (%)",0.0,100.0,draft.get("a"),step=.1,format="%.4f",key=key+"rate")
+                approval=st.number_input("Approval assumption (%)",0.0,100.0,draft.get("a"),step=.1,format="%.4f",key=key+"rate")
                 draft["a"]=approval
                 if draft.get("imported"):
-                    st.caption("Started from your uploaded completed attempts. Any edits are your assumptions.")
+                    st.caption(str(draft["imported"])+" · Based on the previous import. Edits are hypothetical.")
                 with st.expander("Optional decline rates and scenarios"):
                     b,t=st.columns(2)
                     draft["b"]=b.number_input("Business declines (%)",0.,100.,draft.get("b"),key=key+"bd")
@@ -171,6 +172,9 @@ def planner(app):
             except ValueError as exc:
                 error=str(exc)
                 st.warning(error)
+        if S.get("result") and repr(S.result["draft"])!=repr(draft):
+            S.pop("result")
+            st.info("Inputs changed. Calculate outcomes again for this scenario.")
         if st.button("Calculate outcomes",type="primary",icon=":material/calculate:",width="stretch"):
             try:
                 if error:
@@ -183,7 +187,7 @@ def planner(app):
                 elif draft.get("low") is not None or draft.get("high") is not None:
                     scenarios=calc.cases(n,draft.get("low"),current,draft.get("high"))
                 source=("Synthetic portfolio" if app.demo else "Historical portfolio") if history else (
-                    "Merchant history · editable" if method==methods[0] and draft.get("imported") else
+                    str(draft["imported"])+" · editable" if method==methods[0] and draft.get("imported") else
                     "Hypothetical sample" if draft.get("sample") else "User assumptions")
                 result.update(Coverage=coverage,Source=source,Category=category,Period=period)
                 goal=calc.goals(n,current,target) if target is not None else {}
@@ -217,8 +221,8 @@ def results(app,payload,summary):
     scenarios=payload["cases"]
     goal=payload["goal"]
     with summary,st.container(border=True):
-        ui.section("Last calculated plan","Recalculate after changing inputs")
-        st.text(f'{r["Category"]} · {r["Period"]} · {r["Source"]}')
+        ui.section("Projected outcomes","Estimate · "+r["Source"])
+        st.text(f'{r["Category"]} · {r["Period"]}')
         ui.cards([(k,f"{r[k]:,}", "Attempts","Whole attempts rounded together to preserve the total.")
                   for k in ["Attempts","Approved","Declined"]]+[
                   ("Approval assumption",ui.fmt(r["Approval %"]),"Combined rate","Weighted by your entered mix."),
@@ -297,7 +301,13 @@ def plans(app):
     else:
         table=calc.compare([{"Name":s["name"],**s["summary"]} for s in saved])
         chart(table,"Name",["Approved","Declined"],"saved",True)
-        st.dataframe(table.set_index("Name").T.map(lambda x:"—" if pd.isna(x) else str(x)),width="stretch")
+        display=table.set_index("Name").T
+        for field in display.index:
+            if field.endswith("%"):
+                display.loc[field]=display.loc[field].map(ui.fmt)
+            elif field.endswith(" pp"):
+                display.loc[field]=display.loc[field].map(ui.pp)
+        st.dataframe(display.map(lambda x:"—" if pd.isna(x) else str(x)),width="stretch")
         st.caption("Count changes use unrounded expectations. Alternate customer mixes describe sensitivity. Actual customers choose their banks.")
         for i,item in enumerate(saved):
             with st.container(horizontal=True):

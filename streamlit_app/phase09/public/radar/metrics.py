@@ -45,6 +45,42 @@ def monthly(e: pd.DataFrame, dates) -> pd.DataFrame:
     return e.groupby("month")[RATES].mean().reindex(dates)
 
 
+def availability(raw, bank, dates):
+    """Classify published labels separately from date-verified analytical identities."""
+    labels = raw.get("source_label", raw.bank)
+    related = raw.attrs.get("unresolved_labels", {}).get(bank)
+    windows = raw.attrs.get("windows", {}).get(bank, ())
+    verified = raw.groupby("month").verified.all().to_dict()
+    direct_rows = raw[labels.eq(bank)]
+    related_dates = set(raw.loc[labels.eq(related), "month"]) if related else set()
+    rows = []
+    for month in dates:
+        key = month.strftime("%Y-%m")
+        direct = direct_rows[direct_rows.month.eq(month)]
+        if (direct.bank.eq(bank) & direct.status.eq("Eligible")).any():
+            result = ("E", "Eligible observation.")
+        elif direct.status.eq("Quarantined").any():
+            codes = "|".join(direct.issues)
+            reason = next((text for code, text in [
+                ("CONFLICTING_BANK_MONTH", "Two conflicting source rows. Both were excluded."),
+                ("AMBIGUOUS_APPROVAL_RATE", "The approval percentage format was ambiguous."),
+                ("OUT_OF_RANGE_BD_RATE", "The business decline rate was outside 0–100%.")
+            ] if code in codes), "The observation was excluded during validation.")
+            result = ("Q", reason)
+        elif direct.status.eq("Provisional").any():
+            result = ("P", "The source label was listed. Bank identity could not be verified for this month.")
+        elif month in related_dates:
+            result = ("U", f"Unverified label “{related}” was listed separately. No identity match assumed.")
+        elif not verified.get(month,False) or "source_label" not in raw:
+            result = ("U", "Reason unavailable.")
+        elif not any(start <= key <= end for start, end in windows):
+            result = ("U", "No matching label. The bank identity is unverified for this date.")
+        else:
+            result = ("A", "The bank was not listed under a verified name in the published monthly Top 50.")
+        rows.append(result)
+    return pd.DataFrame(rows, index=dates, columns=["code", "reason"])
+
+
 def profiles(e: pd.DataFrame) -> pd.DataFrame:
     grouped = e.groupby("bank")
     data = grouped[RATES].mean()

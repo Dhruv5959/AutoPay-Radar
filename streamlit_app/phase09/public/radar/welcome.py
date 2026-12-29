@@ -6,28 +6,28 @@ PRIVACY="Your inputs are processed by the application server. Avoid uploading se
 
 
 def home(app):
-    coverage = (f"{len(app.names)} institutions · {app.e.month.nunique()} of {len(app.dates)} months · {ui.period(app.dates)}"
-                if app.names else "Manual mode")
-    st.html('<div class="front pageintro"><div><h1>AutoPay Radar</h1>'
-            '<div class="sub">Recurring payment intelligence for businesses and individuals.</div></div>'
-            f'<span class="pill">{coverage}</span></div>')
-    left,right=st.columns([1.55,1])
-    with left,st.container(key="merchant"):
-        ui.workspace(0,"For businesses","Plan your collections","Estimate approvals, review past attempts and compare collection plans.")
-        app.link("planner","Open Business Planner","hero_plan","primary",":material/arrow_forward:")
-        with st.container(key="businesslinks",gap=None):
-            app.link("history","Payment History Analysis","hero_history",icon=":material/upload_file:")
-            app.link("overview","Explore Bank Performance","hero_bank",icon=":material/monitoring:")
-            app.link("plans","Scenario Comparison","hero_plans",icon=":material/view_week:")
-    with right,st.container(key="personal"):
-        ui.workspace(3,"For individuals","Check your balance","See when scheduled payments could leave you short.")
-        app.link("safety","Run Safety Check","hero_safety","secondary",":material/calendar_month:")
-        with st.container(key="personallinks",gap=None):
-            app.link("dates","Due-Date Simulator","hero_dates",icon=":material/date_range:")
-            app.link("fees","Bounce Fee Calculator","hero_fees",icon=":material/payments:")
-    with st.container(border=True):
-        ui.title("How many attempts could be approved?", "Hypothetical example · Adjust the sliders to explore",surface=True)
-        a,b=st.columns([1,1.35],vertical_alignment="center")
+    st.html('<div class="front"><div class="eyebrow">Recurring payment intelligence</div>'
+            '<h1>Understand payment failures, track recoveries<br> and plan recurring payments.</h1></div>')
+    business_col,personal_col,bank_col=st.columns(3)
+    with business_col,st.container(key="merchant"):
+        ui.workspace(0,"For businesses","Business payments",
+                     "Review past attempts, find failed payments and see which retries succeeded.")
+        app.link("history","Analyse Payment History","hero_history","primary",":material/arrow_forward:")
+        app.link("planner","Plan Payments","hero_plan",icon=":material/calculate:")
+    with personal_col,st.container(key="personal"):
+        ui.workspace(3,"For individuals","Personal AutoPay",
+                     "Check whether your balance can cover bills when they fall due.")
+        app.link("safety","Run Safety Check","hero_safety","primary",":material/arrow_forward:")
+        app.link("dates","Simulate Due Dates","hero_dates",icon=":material/calendar_month:")
+    with bank_col,st.container(key="intelligence"):
+        ui.workspace(4,"Bank intelligence","Bank performance",
+                     "Compare approval and decline rates across fictional banks and periods." if app.demo else
+                     "Explore historical approval and decline rates across reporting banks.")
+        app.link("overview","Explore Bank Performance","hero_dash","primary",":material/arrow_forward:")
+        app.link("compare","Compare Banks","hero_compare",icon=":material/compare_arrows:")
+    with st.container(key="quick"):
+        ui.title("Quick estimate","Hypothetical payment attempts based on your assumption",surface=True)
+        a,b=st.columns([1,1.3],vertical_alignment="center")
         with a:
             n=st.slider("Payment attempts",100,5000,1000,100)
             rate=st.slider("Approval assumption (%)",0,100,80)
@@ -35,14 +35,9 @@ def home(app):
         with b:
             ui.cards([("Approved",f'{r["Approved"]:,}',"Expected attempts","Attempts × approval rate."),
                       ("Declined",f'{r["Declined"]:,}',"Expected attempts","Attempts less approvals.")])
-    with ui.block("How it works"):
-        st.write("Enter a rate for gym renewals or tuition fees, test a different mix, then save up to three plans. For delivery subscriptions, import attempt records to distinguish repeated collections from unique obligations.")
-        st.caption(app.disclosure)
-        if app.names:
-            st.write(f"{len(app.names)} institutions · {app.e.month.nunique()} observed months out of {len(app.dates)} · {ui.period(app.dates)}")
-        st.write(PRIVACY)
-        app.link("sources","Data sources and calculation definitions","sources_link","secondary")
-        app.link("privacy","Privacy and frequently asked questions","privacy_link")
+            st.html(f'<div class="split" aria-hidden="true"><span style="width:{rate}%"></span></div>')
+    st.caption("The demo uses fictional bank data. Use only anonymous examples here." if app.demo else
+               "Private bank statistics are historical. Your own results come from the payment history you confirm.")
 
 
 def sources(app):
@@ -51,12 +46,12 @@ def sources(app):
     if app.names:
         st.write(f"{ui.period(app.dates)} · {app.e.month.nunique()} months with eligible records. " +
                  ("The benchmark pages use a reproducible simulation." if app.demo else
-                  "The private release uses authenticated mandate execution workbooks. Gaps have no eligible outcome."))
+                  "The private release uses official mandate execution workbooks and verified website transcriptions. Gaps have no eligible outcome."))
     for title,copy in [
         ("Approval and declines","Use your observed rate, a hypothetical rate or an explicitly transferred completed-attempt rate. Declines equal attempts less approvals. Optional categories must reconcile within 0.02 percentage points."),
         ("Distribution and rounding","Sum bank shares times their approval assumptions. Allocate displayed counts by flooring first, then assign remaining attempts to the largest fractions. Input order resolves ties."),
         ("Scenario percentiles","On dates shared by every selected bank, calculate the mix-weighted approval. Sort those values and interpolate at index (n − 1) × p for p of 0.25, 0.50 or 0.75. Six to eleven shared months permit exploration. Twelve or more are standard. Historical scenarios illustrate possible inputs only."),
-        ("Repeated attempts","Approval uses successful divided by successful plus failed attempts. Pending and unknown rows stay outside the denominator. A payment ID groups retries. A successful attempt can still require separate settlement evidence."),
+        ("Repeated attempts","Approval uses successful divided by successful plus failed attempts. Pending and unknown rows stay outside the denominator. A payment ID groups retries. Confirm the full history with one amount and consecutive numbers starting at 1. Only failures followed by a final success count as a recovery. A successful attempt can still require separate settlement evidence."),
         ("Cash buffer","Follow the chosen event order, with original row order for same-type ties. Skip uncovered payments and expenses in the simulation. A second path pays everything. The largest deficit on that path is the extra opening amount. The AutoPay-only figure excludes optional expenses."),
         ("Performance volatility","Population standard deviation in percentage points measures dispersion over observed months. At least two observations are needed. Bank Context uses the Bank Explorer and has no effect on personal simulations.")]:
         with st.expander(title):

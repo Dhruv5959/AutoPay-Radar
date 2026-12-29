@@ -58,7 +58,7 @@ def table(frame, **kwargs):
     style = frame.style
     if status:
         style = style.map(lambda x:"color:"+colors.get(str(x).upper(),WHITE),subset=status)
-        style = style.format({k:lambda x:"● "+str(x) for k in status})
+        style = style.format({k:lambda x:"• "+str(x) for k in status})
     if money_cols:
         style = style.set_properties(subset=money_cols, **{"text-align":"right"})
     st.dataframe(style, **kwargs)
@@ -96,6 +96,16 @@ def block(label, sub=""):
     with box:
         title(label,sub,surface=True)
     return box
+
+
+def reveal_results():
+    """Return to the summary once after explicit confirmation, never on filter edits."""
+    from streamlit.components.v1 import html
+    # Static navigation only. No uploaded content is interpolated into the script.
+    html("""<script>
+      const main = window.parent.document.querySelector(".stMain");
+      if (main) main.scrollTo({top: 0, behavior: "instant"});
+    </script>""",height=0)
 
 
 def section(name, tag=""):

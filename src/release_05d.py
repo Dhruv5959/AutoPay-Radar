@@ -52,10 +52,9 @@ def consolidated(cursor):
         for n, cmd in enumerate(commands, 1):
             key = f"{prefix}{n:02}"
             check(cmd.lower().startswith(("select ", "with ", "describe ", "show ")), key)
-            # The historical inventory predates the additive 06D schema. Keep
-            # all original objects visible and audit the new inventory in 06D.
+            # Reproduce the original inventory before the additive 06D and 06E schemas.
             if cmd.lower() == "show full tables":
-                cmd += " WHERE RIGHT(`Tables_in_autopay_radar`, 4) <> '_06d'"
+                cmd += " WHERE RIGHT(`Tables_in_autopay_radar`, 4) NOT IN ('_06d','_06e')"
             frames[key] = normalize(query(cursor, cmd))
     return frames
 
