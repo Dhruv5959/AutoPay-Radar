@@ -1,1 +1,0 @@
-"C:\PersonalStuff\projects\Bank_Data_Analytics\reports\analytical_outputs\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

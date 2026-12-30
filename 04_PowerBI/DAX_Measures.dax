@@ -1,0 +1,486 @@
+// DAX Query View | Query-scoped measures for the matching semantic model.
+// Keep DEFINE with the desired EVALUATE blocks. No model update is needed.
+// QualityCoverage counts file inventory. Dim_Date and Dim_Bank filter the eligible fact.
+// Rate outputs are fractions unless scaled. Changes use percentage points.
+
+DEFINE
+
+// ==================================================
+// Q1. How many active rows were collected?
+// ==================================================
+
+// Purpose:
+// Count every active source slot, including held rows.
+
+// Business use:
+// Use all statuses as the coverage denominator.
+
+// Context: QualityCoverage[active_rows] follows file-month filters. Bank and reporting-date filters do not reach this table.
+// Measure dependencies: none.
+// Model format: #,0
+MEASURE 'Radar Measures'[Total Active Records] =
+SUM(QualityCoverage[active_rows])
+
+// ==================================================
+// Q2. How many rows qualify for rate analysis?
+// ==================================================
+
+// Purpose:
+// Count rows cleared for rate analysis.
+
+// Business use:
+// Check the sample size behind the rates.
+
+// Context: QualityCoverage[rate_eligible_rows] follows file months only. A bank selection leaves this inventory unchanged.
+// Measure dependencies: none.
+// Model format: #,0
+MEASURE 'Radar Measures'[Eligible Records] =
+SUM(QualityCoverage[rate_eligible_rows])
+
+// ==================================================
+// Q3. How many rows still need confirmation?
+// ==================================================
+
+// Purpose:
+// Count rows awaiting confirmation.
+
+// Business use:
+// Quantify records awaiting evidence.
+
+// Context: QualityCoverage[provisional_rows] follows file months. These records stay outside the performance fact.
+// Measure dependencies: none.
+// Model format: #,0
+MEASURE 'Radar Measures'[Provisional Records] =
+SUM(QualityCoverage[provisional_rows])
+
+// ==================================================
+// Q4. How many rows have validation conflicts?
+// ==================================================
+
+// Purpose:
+// Count records held because of source or validation conflicts.
+
+// Business use:
+// Prioritise investigation before using held data.
+
+// Context: QualityCoverage[quarantined_rows] follows file months, including files without confirmed reporting dates.
+// Measure dependencies: none.
+// Model format: #,0
+MEASURE 'Radar Measures'[Quarantined Records] =
+SUM(QualityCoverage[quarantined_rows])
+
+// ==================================================
+// Q5. What percentage of active rows is eligible?
+// ==================================================
+
+// Purpose:
+// Divide eligible rows by all active rows in the same inventory.
+
+// Business use:
+// Communicate coverage alongside the rates.
+
+// Context: Use the two counts above in file context. DIVIDE returns blank for a zero denominator.
+// Measure dependencies: [Total Active Records], [Eligible Records].
+// Model format: 0.00%;-0.00%;0.00%
+MEASURE 'Radar Measures'[Analytical Coverage %] =
+DIVIDE([Eligible Records], [Total Active Records])
+
+// ==================================================
+// Q6. Which population does the current selection represent?
+// ==================================================
+
+// Purpose:
+// Read the selected reporting population from the disconnected selector.
+
+// Business use:
+// Avoid mixing results from different cohorts.
+
+// Context: Cohort[Population] defaults to All eligible. Multiple selections prompt the user to choose one and leave the rate switches blank.
+// Measure dependencies: none.
+// Model format: text
+MEASURE 'Radar Measures'[Population Label] =
+IF(ISFILTERED(Cohort[Population]), SELECTEDVALUE(Cohort[Population], "Choose one cohort"), "All eligible")
+
+// ==================================================
+// Q7. What is the average approval rate?
+// ==================================================
+
+// Purpose:
+// Find the arithmetic mean of eligible approval rates.
+
+// Business use:
+// Track approval using the selected reporting population.
+
+// Context: Fact_Execution[approval_rate] follows bank and date. The cohort flags narrow those rows. Missing performance stays blank.
+// Measure dependencies: [Population Label].
+// Model format: 0.00%;-0.00%;0.00%
+MEASURE 'Radar Measures'[Average Approval Rate] =
+SWITCH([Population Label],
+    "Current balanced", CALCULATE(AVERAGE(Fact_Execution[approval_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Earlier 15 months", CALCULATE(AVERAGE(Fact_Execution[approval_rate]), KEEPFILTERS(Fact_Execution[in_phase05d] = TRUE())),
+    "Original 39", CALCULATE(AVERAGE(Fact_Execution[approval_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", AVERAGE(Fact_Execution[approval_rate]))
+
+// ==================================================
+// Q8. What is the average business decline rate?
+// ==================================================
+
+// Purpose:
+// Measure the reported business decline share.
+
+// Business use:
+// Review the business component of declines.
+
+// Context: Fact_Execution[bd_rate] follows bank, date and the cohort flags. It uses the same eligible observations as approval.
+// Measure dependencies: [Population Label].
+// Model format: 0.00%;-0.00%;0.00%
+MEASURE 'Radar Measures'[Average Business Decline Rate] =
+SWITCH([Population Label],
+    "Current balanced", CALCULATE(AVERAGE(Fact_Execution[bd_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Earlier 15 months", CALCULATE(AVERAGE(Fact_Execution[bd_rate]), KEEPFILTERS(Fact_Execution[in_phase05d] = TRUE())),
+    "Original 39", CALCULATE(AVERAGE(Fact_Execution[bd_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", AVERAGE(Fact_Execution[bd_rate]))
+
+// ==================================================
+// Q9. What is the average technical decline rate?
+// ==================================================
+
+// Purpose:
+// Measure the reported technical decline share.
+
+// Business use:
+// Review the technical component of declines.
+
+// Context: Fact_Execution[td_rate] follows bank, date and the same cohort flags. Gaps return blank.
+// Measure dependencies: [Population Label].
+// Model format: 0.00%;-0.00%;0.00%
+MEASURE 'Radar Measures'[Average Technical Decline Rate] =
+SWITCH([Population Label],
+    "Current balanced", CALCULATE(AVERAGE(Fact_Execution[td_rate]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Earlier 15 months", CALCULATE(AVERAGE(Fact_Execution[td_rate]), KEEPFILTERS(Fact_Execution[in_phase05d] = TRUE())),
+    "Original 39", CALCULATE(AVERAGE(Fact_Execution[td_rate]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", AVERAGE(Fact_Execution[td_rate]))
+
+// ==================================================
+// Q10. How many banks contributed eligible observations?
+// ==================================================
+
+// Purpose:
+// Count distinct reporting banks with eligible observations.
+
+// Business use:
+// Check how broad the comparison is.
+
+// Context: Fact_Execution[bank_id] follows bank, date and cohort. Each ID counts once across the selected dates.
+// Measure dependencies: [Population Label].
+// Model format: #,0
+MEASURE 'Radar Measures'[Eligible Banks] =
+SWITCH([Population Label],
+    "Current balanced", CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Earlier 15 months", CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), KEEPFILTERS(Fact_Execution[in_phase05d] = TRUE())),
+    "Original 39", CALCULATE(DISTINCTCOUNT(Fact_Execution[bank_id]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", DISTINCTCOUNT(Fact_Execution[bank_id]))
+
+// ==================================================
+// Q11. How many months have eligible observations?
+// ==================================================
+
+// Purpose:
+// Count distinct observed reporting dates.
+
+// Business use:
+// Distinguish observed periods from calendar length.
+
+// Context: Fact_Execution[reporting_month] follows bank, date and cohort. Held months contribute no dates.
+// Measure dependencies: [Population Label].
+// Model format: #,0
+MEASURE 'Radar Measures'[Eligible Months] =
+SWITCH([Population Label],
+    "Current balanced", CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[in_balanced_cohort] = 1)),
+    "Earlier 15 months", CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[in_phase05d] = TRUE())),
+    "Original 39", CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month]), KEEPFILTERS(Fact_Execution[is_original] = TRUE())),
+    "All eligible", DISTINCTCOUNT(Fact_Execution[reporting_month]))
+
+// ==================================================
+// Q12. How high is approval among comparable banks?
+// ==================================================
+
+// Purpose:
+// Average approval for banks covering every selected month.
+
+// Business use:
+// Compare banks with full reporting histories.
+
+// Context: Fact_Execution[approval_rate] covers every selected calendar month. The disconnected population selector has no effect.
+// Measure dependencies: none.
+// Model format: 0.00%;-0.00%;0.00%
+MEASURE 'Radar Measures'[Average Bank Approval] =
+VAR requiredDates = DISTINCTCOUNT(Dim_Date[month_start])
+VAR comparable = FILTER(VALUES(Dim_Bank[bank_id]),
+    CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month])) = requiredDates && requiredDates > 0)
+RETURN AVERAGEX(comparable, CALCULATE(AVERAGE(Fact_Execution[approval_rate])))
+
+// ==================================================
+// Q13. How many months support the panel result?
+// ==================================================
+
+// Purpose:
+// Count the dates supporting a balanced bank statistic.
+
+// Business use:
+// Check the time span behind a comparison.
+
+// Context: Fact_Execution[reporting_month] requires complete coverage of the selected dates, independent of the selector.
+// Measure dependencies: none.
+// Model format: #,0
+MEASURE 'Radar Measures'[Panel Months] =
+VAR requiredDates = DISTINCTCOUNT(Dim_Date[month_start])
+VAR comparable = FILTER(VALUES(Dim_Bank[bank_id]),
+    CALCULATE(DISTINCTCOUNT(Fact_Execution[reporting_month])) = requiredDates && requiredDates > 0)
+RETURN IF(COUNTROWS(comparable) > 0, requiredDates)
+
+// ==================================================
+// Q14. How variable is monthly approval?
+// ==================================================
+
+// Purpose:
+// Measure dispersion of one bank’s monthly approval rates in percentage points.
+
+// Business use:
+// Read consistency alongside average approval.
+
+// Context: Dim_Bank[bank_id] must identify one bank. Use Fact_Execution[approval_rate] for balanced rows on at least two observed dates. A single month returns blank.
+// Measure dependencies: [Panel Months].
+// Model format: 0.00" pp"
+MEASURE 'Radar Measures'[Approval Volatility] =
+IF(HASONEVALUE(Dim_Bank[bank_id]) && [Panel Months] >= 2,
+    100 * STDEVX.P(Fact_Execution, Fact_Execution[approval_rate]))
+
+// ==================================================
+// Q15. What approval rate represents the peer group?
+// ==================================================
+
+// Purpose:
+// Average the complete banks’ approval means to create a reference.
+
+// Business use:
+// Keep the peer reference independent of bank selection.
+
+// Context: Dim_Bank[bank_id] iterates all peers after clearing bank filters. The date window stays active. Blank means are skipped.
+// Measure dependencies: [Average Bank Approval].
+// Model format: 0.00%;-0.00%;0.00%
+MEASURE 'Radar Measures'[Peer Approval Benchmark] =
+CALCULATE(AVERAGEX(VALUES(Dim_Bank[bank_id]), [Average Bank Approval]), REMOVEFILTERS(Dim_Bank))
+
+// ==================================================
+// Q16. Where does this bank rank among comparable peers?
+// ==================================================
+
+// Purpose:
+// Rank one balanced bank against all balanced peers by approval.
+
+// Business use:
+// Compare approval without rewarding incomplete histories.
+
+// Context: Dim_Bank[bank_id] identifies the displayed bank. ALL restores peers while retaining dates. SKIP leaves a gap after ties.
+// Measure dependencies: [Average Bank Approval].
+// Model format: #,0
+MEASURE 'Radar Measures'[Bank Approval Rank] =
+VAR a = [Average Bank Approval]
+RETURN IF(HASONEVALUE(Dim_Bank[bank_id]) && NOT ISBLANK(a),
+    RANKX(FILTER(ALL(Dim_Bank), NOT ISBLANK([Average Bank Approval])), [Average Bank Approval], a, DESC, SKIP))
+
+// ==================================================
+// Q17. What was approval in the previous calendar month?
+// ==================================================
+
+// Purpose:
+// Look up the exact preceding calendar month.
+
+// Business use:
+// Avoid jumping across an unobserved month.
+
+// Context: Dim_Date[month_start] needs one current month with a rate. Dim_Date[date] may reach outside a slicer. Bank and cohort remain active.
+// Measure dependencies: [Average Approval Rate].
+// Model format: 0.00%;-0.00%;0.00%
+MEASURE 'Radar Measures'[Previous Month Approval] =
+VAR currentDate = SELECTEDVALUE(Dim_Date[month_start])
+RETURN IF(NOT ISBLANK(currentDate) && NOT ISBLANK([Average Approval Rate]),
+    CALCULATE([Average Approval Rate], REMOVEFILTERS(Dim_Date), Dim_Date[date] = EDATE(currentDate,-1)))
+
+// ==================================================
+// Q18. How much did approval change in percentage points?
+// ==================================================
+
+// Purpose:
+// Subtract the prior approval rate and convert the difference to points.
+
+// Business use:
+// Measure movement between adjacent months.
+
+// Context: A single month, selected population and bank context flow through the two rate measures. A missing prior value leaves a gap.
+// Measure dependencies: [Average Approval Rate], [Previous Month Approval].
+// Model format: +0.00" pp";-0.00" pp";0.00" pp"
+MEASURE 'Radar Measures'[MoM Approval Change in pp] =
+VAR priorRate = [Previous Month Approval]
+RETURN IF(NOT ISBLANK(priorRate), 100 * ([Average Approval Rate] - priorRate))
+
+// ==================================================
+// Q19. How did approval change for the same banks?
+// ==================================================
+
+// Purpose:
+// Average within-bank changes for banks present at both endpoints.
+
+// Business use:
+// Separate performance from participation changes.
+
+// Context: Dim_Bank[bank_id] iterates visible banks. Dim_Date[month_start] must be one month. A blank bank change excludes that pair.
+// Measure dependencies: [MoM Approval Change in pp].
+// Model format: +0.00" pp";-0.00" pp";0.00" pp"
+MEASURE 'Radar Measures'[Matched-Bank Approval Change] =
+VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))
+RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, AVERAGEX(matched,[MoM Approval Change in pp]))
+
+// ==================================================
+// Q20. How many matched banks support that change?
+// ==================================================
+
+// Purpose:
+// Count the banks behind the matched movement, including flat pairs.
+
+// Business use:
+// Check the denominator before interpreting movement.
+
+// Context: Dim_Bank[bank_id] and Dim_Date[month_start] use the same bank, cohort and exact-month rule as the matched average. No pairs returns blank.
+// Measure dependencies: [MoM Approval Change in pp].
+// Model format: #,0
+MEASURE 'Radar Measures'[Matched Banks] =
+VAR matched = FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))
+RETURN IF(HASONEVALUE(Dim_Date[month_start]) && COUNTROWS(matched)>0, COUNTROWS(matched))
+
+// Check the current model totals.
+EVALUATE
+ROW(
+    "Population", [Population Label],
+    "Active", [Total Active Records], "Eligible", [Eligible Records],
+    "Provisional", [Provisional Records], "Quarantined", [Quarantined Records],
+    "Coverage_pct", 100 * [Analytical Coverage %],
+    "Approval_pct", 100 * [Average Approval Rate],
+    "Business_pct", 100 * [Average Business Decline Rate],
+    "Technical_pct", 100 * [Average Technical Decline Rate],
+    "Banks", [Eligible Banks], "Observed months", [Eligible Months],
+    "Panel months", [Panel Months], "Peer approval_pct", 100 * [Peer Approval Benchmark]
+)
+
+// OPTIONAL ADVANCED CASE STUDIES | SQL Q9 and Q10
+// Run under the default population. The date filter is replaced for each endpoint.
+
+// ==================================================
+// Q9. Which decline category rose more when matched approval fell?
+// ==================================================
+
+// Purpose:
+// Compare signed changes across banks with both adjacent observations.
+
+// Business use:
+// Review offsets and small denominators before interpreting contribution shares.
+
+// Requires core 07-09 and 17-20, including [MoM Approval Change in pp],
+// [Matched Banks] and [Matched-Bank Approval Change].
+// Context: GENERATE visits one month at a time. A bank qualifies only when
+// its exact prior and current approval are present. Zero change qualifies.
+// For the earlier rate, replace just the date filter and keep the bank.
+// Suggested visual: a monthly matrix of matched counts and signed point changes.
+// Read a negative contribution as an offset. Inspect SQL Q9 for bank ranks,
+// residuals and tiny denominators before interpreting a large percentage.
+EVALUATE
+VAR Monthly =
+    GENERATE(
+        VALUES(Dim_Date[month_start]),
+        VAR MonthDate = Dim_Date[month_start]
+        VAR PriorDate = EDATE(MonthDate, -1)
+        VAR PairedBanks =
+            FILTER(VALUES(Dim_Bank[bank_id]), NOT ISBLANK([MoM Approval Change in pp]))
+        VAR ApprovalPP = [Matched-Bank Approval Change]
+        VAR BusinessPP =
+            AVERAGEX(
+                PairedBanks,
+                VAR PriorBD = CALCULATE([Average Business Decline Rate],
+                    REMOVEFILTERS(Dim_Date), Dim_Date[date] = PriorDate)
+                RETURN 100 * ([Average Business Decline Rate] - PriorBD)
+            )
+        VAR TechnicalPP =
+            AVERAGEX(
+                PairedBanks,
+                VAR PriorTD = CALCULATE([Average Technical Decline Rate],
+                    REMOVEFILTERS(Dim_Date), Dim_Date[date] = PriorDate)
+                RETURN 100 * ([Average Technical Decline Rate] - PriorTD)
+            )
+        RETURN ROW(
+            "Period", FORMAT(MonthDate, "yyyy-MM"),
+            "Pairs", [Matched Banks], "ChangePP", ApprovalPP,
+            "BDpp", BusinessPP, "TDpp", TechnicalPP,
+            "BDshare", DIVIDE(100 * BusinessPP, -ApprovalPP),
+            "TDshare", DIVIDE(100 * TechnicalPP, -ApprovalPP)
+        )
+    )
+RETURN FILTER(Monthly, [ChangePP] < -1E-10)
+ORDER BY [Period]
+
+// ==================================================
+// Q10. Did the May 2025 approval improvement persist?
+// ==================================================
+
+// Purpose:
+// Recompute both baseline means for original banks observed at each checkpoint.
+
+// Business use:
+// Separate the share above April from the size of the remaining mean gain.
+
+// Requires core 06-07, [Population Label] and [Average Approval Rate].
+// Context: the Original 39 flag covers only the historical investigation.
+// Capture the IDs once. TREATAS filters the bank dimension by those IDs,
+// leaving later dates available. Use the Observed rows in SQL Q10 to compare.
+// Suggested visual: a checkpoint table with observed counts beside all rates.
+// A large share above April can coexist with a small share of the gain left.
+// This check follows the changing observable subset. SQL also tests a fixed subset.
+EVALUATE
+VAR OriginalIDs =
+    CALCULATETABLE(VALUES(Fact_Execution[bank_id]), Fact_Execution[is_original] = TRUE())
+VAR BanksToFollow = TREATAS(OriginalIDs, Dim_Bank[bank_id])
+VAR ReferenceRates =
+    ADDCOLUMNS(
+        BanksToFollow,
+        "AprRate", CALCULATE([Average Approval Rate], Dim_Date[date] = DATE(2025, 4, 1)),
+        "MayRate", CALCULATE([Average Approval Rate], Dim_Date[date] = DATE(2025, 5, 1))
+    )
+VAR Checkpoints =
+    { DATE(2025, 4, 1), DATE(2025, 5, 1), DATE(2025, 6, 1), DATE(2025, 8, 1),
+      DATE(2025, 11, 1), DATE(2026, 5, 1), DATE(2026, 11, 1) }
+RETURN
+    GENERATE(
+        Checkpoints,
+        VAR CheckDate = [Value]
+        VAR BankRates =
+            ADDCOLUMNS(ReferenceRates, "NowRate",
+                CALCULATE([Average Approval Rate], Dim_Date[date] = CheckDate))
+        VAR Seen = FILTER(BankRates, NOT ISBLANK([NowRate]))
+        VAR ObservedCount = COALESCE(COUNTROWS(Seen), 0)
+        VAR AboveApril = COALESCE(COUNTROWS(FILTER(Seen, [NowRate] > [AprRate])), 0)
+        VAR InitialGain = AVERAGEX(Seen, [MayRate] - [AprRate])
+        VAR RemainingGain = AVERAGEX(Seen, [NowRate] - [AprRate])
+        RETURN ROW(
+            "Period", FORMAT(CheckDate, "yyyy-MM"),
+            "Original", COUNTROWS(OriginalIDs), "Observed", ObservedCount,
+            "Missing", COUNTROWS(OriginalIDs) - ObservedCount,
+            "CurrentPct", 100 * AVERAGEX(Seen, [NowRate]),
+            "AprilPct", 100 * AVERAGEX(Seen, [AprRate]),
+            "MayPct", 100 * AVERAGEX(Seen, [MayRate]),
+            "AboveApr", AboveApril,
+            "AboveMay", COALESCE(COUNTROWS(FILTER(Seen, [NowRate] > [MayRate])), 0),
+            "RetainingPct", DIVIDE(100 * AboveApril, ObservedCount),
+            "GainLeftPct", IF(InitialGain > 0, DIVIDE(100 * RemainingGain, InitialGain))
+        )
+    )
+ORDER BY [Period]
