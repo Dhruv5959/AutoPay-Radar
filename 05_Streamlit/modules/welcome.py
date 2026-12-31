@@ -1,43 +1,42 @@
 """Problem-focused entry points and concise, local methodology."""
 import streamlit as st
-from . import ui,landing,business
+from . import ui
 
 PRIVACY="Your inputs are processed by the application server. Avoid uploading sensitive personal or banking credentials."
 
 
 def home(app):
     st.html('<div class="front"><div class="eyebrow">Recurring payment intelligence</div>'
-            '<h1>Understand payment failures, track recoveries<br> and plan recurring payments.</h1></div>')
-    business_col,personal_col,bank_col=st.columns(3)
-    with business_col,st.container(key="merchant"):
-        ui.workspace(0,"For businesses","Business payments",
-                     "Review past attempts, find failed payments and see which retries succeeded.")
-        app.link("history","Analyse Payment History","hero_history","primary",":material/arrow_forward:")
-        app.link("planner","Plan Payments","hero_plan",icon=":material/calculate:")
-    with personal_col,st.container(key="personal"):
-        ui.workspace(3,"For individuals","Personal AutoPay",
-                     "Check whether your balance can cover bills when they fall due.")
-        app.link("safety","Run Safety Check","hero_safety","primary",":material/arrow_forward:")
-        app.link("dates","Simulate Due Dates","hero_dates",icon=":material/calendar_month:")
-    with bank_col,st.container(key="intelligence"):
-        ui.workspace(4,"Bank intelligence","Bank performance",
-                     "Compare approval and decline rates across fictional banks and periods." if app.demo else
-                     "Explore historical approval and decline rates across reporting banks.")
-        app.link("overview","Explore Bank Performance","hero_dash","primary",":material/arrow_forward:")
-        app.link("compare","Compare Banks","hero_compare",icon=":material/compare_arrows:")
-    with st.container(key="quick"):
-        ui.title("Quick estimate","Hypothetical payment attempts based on your assumption",surface=True)
-        a,b=st.columns([1,1.3],vertical_alignment="center")
-        with a:
-            n=st.slider("Payment attempts",100,5000,1000,100)
-            rate=st.slider("Approval assumption (%)",0,100,80)
-        r=business.quick(n,rate)
-        with b:
-            ui.cards([("Approved",f'{r["Approved"]:,}',"Expected attempts","Attempts × approval rate."),
-                      ("Declined",f'{r["Declined"]:,}',"Expected attempts","Attempts less approvals.")])
-            st.html(f'<div class="split" aria-hidden="true"><span style="width:{rate}%"></span></div>')
-    st.caption("The demo uses fictional bank data. Use only anonymous examples here." if app.demo else
-               "Private bank statistics are historical. Your own results come from the payment history you confirm.")
+            '<h1>Understand recurring payments.<br> Find failures. Track recoveries.</h1></div>')
+    from .imports import sample_buttons
+    from .safety import request_example
+
+    st.write("Review past payments from your records and simulate upcoming bills.")
+    st.caption("No bank connection, sign-in or banking credentials required. AutoPay Radar never initiates payments or collects money.")
+    with st.container(key="home_tasks"):
+        business, personal, banks = st.columns(3)
+        with business, st.container(key="merchant", height="stretch"):
+            ui.workspace(0, "For businesses", "Business Payments",
+                         "Analyse customer payments, find unresolved bills and track recoveries.")
+            app.link("history", "Analyse my payments", "hero_history", "primary", ":material/arrow_forward:")
+            if st.button("Try sample data", key="hero_samples", type="tertiary"):
+                st.session_state.show_samples = not st.session_state.get("show_samples", False)
+        with personal, st.container(key="personal", height="stretch"):
+            ui.workspace(3, "For individuals", "Personal AutoPay",
+                         "Check if your balance can cover upcoming automatic payments and expenses.")
+            app.link("safety", "Create my schedule", "hero_safety", "primary", ":material/arrow_forward:")
+            if st.button("Try household example", key="hero_household", type="tertiary"):
+                request_example(app)
+        with banks, st.container(key="intelligence", height="stretch"):
+            ui.workspace(4, "For analysts", "Bank Intelligence",
+                         "Compare approval trends and decline patterns across fictional banks." if app.demo else
+                         "Compare historical approval trends and decline patterns across banks.")
+            app.link("overview", "Explore banks", "hero_dash", "primary", ":material/arrow_forward:")
+            app.link("compare", "Compare banks", "hero_compare")
+    if st.session_state.get("show_samples"):
+        sample_buttons(app)
+    st.caption("Bank comparisons use fictional data. Use anonymous test files here." if app.demo else
+               "Historical bank figures are for private review. Business results come from your selected history.")
 
 
 def sources(app):
@@ -61,8 +60,12 @@ def sources(app):
 
 def privacy(app):
     app.header("Privacy & Frequently Asked Questions","What happens to my data?","Project")
-    ui.note(PRIVACY)
-    st.write("Use anonymous payment references and generic labels. The app handles inputs and reports in server memory for this session. Clear My Data resets the session. Your own downloads and any infrastructure retention follow separate policies.")
+    ui.note("Use fictional examples or anonymous test files. Leave out names, contact details, bank or card numbers, UPI IDs, passwords and keys.")
+    st.write("Streamlit processes your file on the application server. On a local installation that server runs on your computer. A hosted version sends your inputs to the host.")
+    st.write("Uploaded rows, manual entries, calculations and plans use session memory. The server may use temporary storage during transfer. Reconnecting can restore a recent session.")
+    st.write("Clear My Data resets the active app session, including file selections, schedules, results, filters and saved plans. It cannot erase downloads in your browser or guarantee deletion from host logs, backups or temporary storage.")
+    st.write("Bank comparisons use a separate cache. " + ("This demo generates fictional bank records and runs without a private database." if app.demo else "This edition reads an approved historical workbook. Uploaded files stay separate from the research database."))
+    st.write("Examples use synthetic transactions. For uploads use anonymous test references and generic labels. Exclude names, contacts, card and account numbers, UPI IDs, passwords and keys. The app handles inputs and reports in server memory for this session. Clear My Data resets this session’s uploads, calculations, filters, schedules and saved plans. A disconnected session may persist temporarily on the server. Your own downloads and any infrastructure retention follow separate policies.")
     for q,a in [("Can the platform collect payments?","It illustrates calculations only. It has no connection to your accounts or payment service."),
                 ("Will a particular payment succeed?","Actual timing, institution decisions and other transactions can change the outcome. The safety check only tests your entered schedule."),
                 ("Can I move an EMI?","The simulator tests hypothetical dates. Ask your provider about actual changes."),

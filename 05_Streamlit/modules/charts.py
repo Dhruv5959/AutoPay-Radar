@@ -19,11 +19,11 @@ def draw(fig, height=310, *, preview=False, key=None):
     fig.update_layout(barcornerradius=7)
     fig.update_layout(height=height, margin=dict(t=14,b=8,l=8,r=12,autoexpand=True),
         paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Open Sans, sans-serif",size=12,color="#B5B5B7"),
+        font=dict(family="Open Sans, sans-serif",size=14,color="#CCCCCF"),
         hoverlabel=dict(bgcolor="#1D1D1F",font_color="#F8FAFC",font_family="Open Sans",bordercolor="#555557",namelength=-1),
         legend=dict(orientation="h",y=-.27,x=0,yanchor="top",font_size=12),
         template="none",colorway=COLORS)
-    fig.update_xaxes(automargin=True,showgrid=False,zeroline=False,tickfont_size=11)
+    fig.update_xaxes(automargin=True,showgrid=False,zeroline=False,tickfont_size=12)
     fig.update_yaxes(automargin=True,gridcolor=GRID,zerolinecolor="#525255",nticks=6)
     st.plotly_chart(fig,theme=None,width="stretch",key=key,config=dict(displaylogo=False,
         displayModeBar=False if preview else "hover",scrollZoom=False,responsive=True,
@@ -32,8 +32,8 @@ def draw(fig, height=310, *, preview=False, key=None):
 
 def month_axis(fig, dates, preview=False):
     # A single tick per month also prevents repeated month labels on short selections.
-    ticks = dates[::max(1, len(dates)//5)] if preview else dates
-    if preview and ticks[-1] != dates[-1]:
+    ticks = dates[::max(1, int(np.ceil(len(dates)/(5 if preview else 8))))]
+    if ticks[-1] != dates[-1]:
         ticks = ticks.union(dates[-1:])
     fig.update_xaxes(type="date", tickmode="array", tickvals=ticks,
                      ticktext=[t.strftime("%b %y") for t in ticks],

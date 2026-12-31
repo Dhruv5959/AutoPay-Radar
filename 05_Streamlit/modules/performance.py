@@ -24,6 +24,7 @@ def available(e):
 def overview(app):
     app.header("Bank Intelligence",("Synthetic bank simulation" if app.demo else "Historical mandate execution across banks")+
                " · Unweighted bank averages. View your own results in Payment History Analysis.")
+    st.caption("Each usable bank in each month counts once. A business report counts individual payment attempts. The two approval rates describe different populations.")
     primary,context = st.columns([1.95,1])
     with context:
         dates,e,panel = app.filters(scope=True,compact=True)
@@ -43,9 +44,13 @@ def overview(app):
     moves = m.changes(e,dates)["Matched banks"]
     with primary, ui.block("Monthly performance","Unweighted outcomes · Blank months have no eligible observations"):
         ui.cards(rate_cards(e))
-        ch.series(monthly,height=290)
+        metrics = {m.METRICS[k]: [k] for k in m.RATES}
+        metrics["Compare all"] = m.RATES
+        choice = st.radio("Trend metric", list(metrics), horizontal=True)
+        ch.series(monthly[metrics[choice]],height=290)
+        st.caption("The vertical scale follows the selected rates. Gaps mean no usable observation. A percentage point is the difference between two percentages.")
         if pd.notna(moves.iloc[-1]):
-            ui.badges([(f"{ui.pp(moves.iloc[-1])} matched approval · {ui.stamp(moves.index[-1])}",ui.BLUE)])
+            ui.badges([(f"{ui.pp(moves.iloc[-1])} approval change for the same banks · {ui.stamp(moves.index[-1])}",ui.BLUE)])
         else:
             st.caption("Matched approval change · N/A for the final month in this selection.")
     a,b,c = st.columns([1,1,1.18])
@@ -56,13 +61,15 @@ def overview(app):
         f.update_xaxes(ticksuffix="%")
         f.update_layout(bargap=.15)
         ch.draw(f,210)
-    with b,ui.block("Performance groups","Current balanced banks in selection"):
+    with b,ui.block("Performance and consistency","A steady rate can still be low. Groups require at least two months."):
         groups = m.classify(m.profiles(panel[panel.bank.isin(e.bank.unique())]),ref)
         counts = groups.group.value_counts().reindex(m.GROUPS,fill_value=0)
         ch.donut(counts,ui.CLASS,str(counts.sum()))
     with c,ui.block("Top approval rates","Present in every observed selection month · m = months"):
         ch.ranking(stats)
-    with ui.block("Analytical coverage","All banks in period"):
+    if app.demo:
+        ui.download(monthly, "monthly_rates")
+    with ui.block("Usable records","All banks in period"):
         ch.donut(active.status.value_counts().reindex(STATUS,fill_value=0),STATUS,ui.fmt(share))
 
 
@@ -125,8 +132,8 @@ def explorer(app):
     table.columns = labels
     table.index = table.index.strftime("%Y-%m")
     table.index.name = "Month"
-    st.dataframe(table.style.format("{:.2f}",na_rep="N/A").map(
-        lambda x:"color:#34D399" if x>0 else "color:#FB7185" if x<0 else "",subset=labels[-3::2]),width="stretch")
+    st.dataframe(table.style.format("{:.2f}",na_rep="—").map(
+        lambda x:"color:#34D399" if x>0 else "color:#FB7185" if x<0 else "",subset=labels[-3::2]),placeholder="—",width="stretch")
     if app.demo:
         ui.download(table,"bank_history")
 
@@ -198,11 +205,11 @@ def compare(app):
         target = row.max() if row.name=="Approval %" else row.min()
         mark = common and row.name in ("Approval %","Technical %","Volatility pp")
         return ["background-color:#363638;color:#FFFFFF" if mark and x==target else "" for x in row]
-    st.dataframe(matrix.style.apply(best,axis=1).format("{:.2f}",na_rep="—"),width="stretch")
+    st.dataframe(matrix.style.apply(best,axis=1).format("{:.2f}",na_rep="—"),placeholder="—",width="stretch")
     if app.demo:
         ui.download(matrix,"bank_comparison")
     with st.container(horizontal=True,vertical_alignment="bottom"):
-        focus = st.selectbox("Open bank profile",banks)
+        focus = st.selectbox("Open bank profile",banks,filter_mode=None)
         if st.button("Explore individual bank",type="primary"):
             st.session_state.keep_explore=focus
             app.go("explorer")
@@ -213,6 +220,7 @@ def radar(app):
     dates,_,panel = app.filters()
     if not available(panel):
         return
+    st.caption("Volatility measures how much a bank’s approval rate varies over time. Low variation can also mean consistently low approval. SD means standard deviation.")
     a,b,c = st.columns([1,1.7,1])
     focus = a.selectbox("Highlight bank",["All banks"]+sorted(panel.bank.unique()),key=app.key("highlight"))
     groups = b.multiselect("Performance groups",m.GROUPS,placeholder="All groups",key=app.key("groups")) or m.GROUPS
@@ -228,10 +236,12 @@ def radar(app):
         if focus!="All banks":
             r = stats.loc[focus]
             st.caption(f"{focus} · {r.group} · {ui.pp(r.gap)} to benchmark" + (" · Hidden by group filter" if r.group not in groups else ""))
+        st.caption("Lower right means higher average approval and lower volatility. Moving right shows stronger observed approval. "
+                   "Moving down shows more consistent rates, which can still be low. Groups depend on the selected peer thresholds.")
         ch.scatter(stats,ref,None if focus=="All banks" else focus,groups)
         st.caption("Counts and thresholds use all comparable peers. Display filters only change the points shown. These exploratory groups are not formal financial risk assessments.")
     with st.expander("Mean versus median sensitivity"):
         check = pd.DataFrame({k:m.classify(stats,m.benchmarks(panel,k)).group for k in ("Mean","Median")})
         changed = check[check.Mean.ne(check.Median)]
         st.write(f"{len(changed)} banks change groups under the alternative thresholds.")
-        st.dataframe(changed,width="stretch")
+        st.dataframe(changed, placeholder="—", width="stretch")

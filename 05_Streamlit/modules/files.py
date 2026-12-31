@@ -137,7 +137,8 @@ def read_file(filename,data):
     if ext not in (".csv",".xlsx"):
         raise UploadError("Unsupported file type. Choose a UTF-8 CSV or a plain XLSX worksheet.")
     if (ext==".xlsx")!=data.startswith(b"PK\x03\x04"):
-        raise UploadError("Choose a UTF-8 CSV or a genuine XLSX workbook.")
+        raise UploadError("Save this workbook as a genuine XLSX file." if ext==".xlsx" else
+                          "This CSV contains a workbook. Upload the XLSX file or export a UTF-8 CSV.")
     rows=[]
     try:
         source=xlsx_rows(data) if ext==".xlsx" else csv.reader(io.StringIO(data.decode("utf-8-sig")),strict=True)
@@ -164,7 +165,8 @@ def read_file(filename,data):
     except csv.Error:
         raise UploadError(f"Cannot read CSV row {len(rows)+1:,}. Check quotation marks and field lengths.") from None
     except Exception:
-        raise UploadError("Cannot read this file. Use a UTF-8 CSV or one plain, unprotected XLSX worksheet.") from None
+        raise UploadError("Cannot read the Excel workbook. Save a plain, unprotected single sheet." if ext==".xlsx"
+                          else "Cannot read this CSV. Save it with UTF-8 encoding and comma separators.") from None
     if len(rows)<2 or len(rows[0])<2:
         raise UploadError(f"Found {max(0,len(rows)-1):,} data rows. Supply a header with at least two columns and one or more rows.")
     names=headers_of(rows[0])
@@ -228,17 +230,23 @@ def validate(frame,period=None,mapping=None):
                 if record["event_type"] not in TYPES:
                     errors.append("Unsupported event type")
             else:
+                record["raw_status"]=record["status"]
                 status=record["status"].strip().upper()
                 code=(mapping or {}).get(status,status)
                 record["status"]=code if code in STATUSES else "UNKNOWN"
                 if record["status"]=="UNKNOWN":
                     review.append("Unknown status" if status=="UNKNOWN" else "Unsupported status mapped to UNKNOWN. Map it or correct the file.")
-                category=record["decline_category"].upper()
+                record["raw_category"]=record["decline_category"]
+                category=record["decline_category"].strip().upper()
+                if category and record["status"]!="FAILED":
+                    review.append("Failure reason on a non-failed outcome. Verify the status and reason.")
                 record["decline_category"]=category if category in CATEGORIES else "UNKNOWN"
                 if record["status"]=="FAILED" and record["decline_category"]=="UNKNOWN":
                     review.append("Unclassified failure")
                 if record["attempt_number"]:
                     try:
+                        if not re.fullmatch(r"[0-9]+(?:\.0+)?", record["attempt_number"]):
+                            raise ValueError
                         record["sequence"]=count(record["attempt_number"])
                     except ValueError:
                         raise ValueError("Use a whole attempt number starting at 1.") from None
@@ -251,8 +259,10 @@ def validate(frame,period=None,mapping=None):
         if not errors:
             record["row"]=i+2
             accepted.append(record)
-        if errors or review:
-            notes.append([i+2,"Rejected" if errors else "Review"," · ".join(errors+review)])
+        if errors:
+            notes.append([i+2,"Rejected"," · ".join(errors+review)])
+        else:
+            notes.extend([i+2,"Review",warning] for warning in review)
     valid=pd.DataFrame(accepted)
     if period and len(valid):
         valid["paise"]=valid.paise.astype("int64")
@@ -266,9 +276,45 @@ def validate(frame,period=None,mapping=None):
     return valid,issues,int(duplicates.sum())
 
 
+def validation_counts(uploaded, accepted, issues):
+    review = issues.loc[issues.Action.eq("Review"), "Row"]
+    rejected = set(issues.loc[issues.Action.eq("Rejected"), "Row"])
+    rows = set(accepted["row"]) if len(accepted) else set()
+    if (len(rows) != len(accepted) or rows & rejected or rows | rejected != set(range(2, uploaded+2))
+            or not set(review) <= rows):
+        raise ValueError("Row counts do not reconcile. Review the file before continuing.")
+    return dict(clean=len(rows - set(review)), flagged=review.nunique(), warnings=len(review),
+                accepted=len(rows), rejected=len(rejected), uploaded=uploaded)
+
+
+def failure_labels(data):
+    reasons = data.decline_category.map({"BUSINESS":"Business decline", "TECHNICAL":"Technical decline",
+                                         "OTHER":"Other"}).fillna("Unknown reason")
+    return data.status.map({"SUCCESS":"Not applicable", "PENDING":"Not yet determined",
+                            "UNKNOWN":"Outcome unknown"}).fillna(reasons)
+
+
+def failure_quality(data):
+    failed = data.status.eq("FAILED")
+    raw = data.get("raw_category", data.decline_category).fillna("").str.strip().str.upper()
+    reasons = raw[failed]
+    n = len(reasons)
+    known = int(reasons.isin(["BUSINESS", "TECHNICAL", "OTHER"]).sum())
+    filled = int(reasons.ne("").sum())
+    return {"Filled failure reasons":filled, "Known failure reasons":known,
+            "Other failures":int(reasons.eq("OTHER").sum()),
+            "Unknown reasons":n-known, "Blank reasons":n-filled,
+            "Explicit UNKNOWN reasons":int(reasons.eq("UNKNOWN").sum()),
+            "Failure field population %":100*raw.ne("").sum()/len(data) if len(data) else None,
+            "Failed rows populated %":100*filled/n if n else None,
+            "Known failure coverage %":100*known/n if n else None}
+
+
 def breakdown(frame,by):
     totals=pd.crosstab(frame[by],frame.status).reindex(columns=STATUSES,fill_value=0)
     done=totals.SUCCESS+totals.FAILED
+    totals.insert(0,"Attempts",totals.sum(axis=1))
+    totals.insert(1,"Completed",done)
     totals["Approval %"]=totals.SUCCESS.div(done.where(done>0))*100
     totals["Failure %"]=totals.FAILED.div(done.where(done>0))*100
     for category in ("BUSINESS","TECHNICAL"):
@@ -341,7 +387,20 @@ def history_summary(data,complete):
         "Business declines":bd,"Technical declines":td,"Other / unknown failures":int(no.sum())-bd-td,
         "Attempted value":value(data.paise),"Successful attempt value":value(data.loc[yes,"paise"]),
         "Failed attempt value":value(data.loc[no,"paise"])}
+    totals.update(failure_quality(data))
+    totals["Missing amounts"] = int(data.paise.isna().sum())
+    for status in ("PENDING", "UNKNOWN"):
+        totals[status.title()+" attempt value"] = value(data.loc[data.status.eq(status),"paise"])
+    totals["Awaiting verification value"] = value(data.loc[~(yes | no), "paise"])
+    total = totals["Attempted value"]
+    totals["Unexplained difference"] = (None if total is None else
+        total - sum(totals[k+" attempt value"] for k in ("Successful","Failed","Pending","Unknown")))
     grouped={
+        "Unique bill value":value(data.drop_duplicates("payment_id").paise) if trustworthy else None,
+        "Resolved bills":int(success.sum()),
+        "Pending bills":int(ledger.Latest.eq("PENDING").sum()),
+        "Unknown bills":int(ledger.Latest.eq("UNKNOWN").sum()),
+        "Bill success rate":100*int(success.sum())/len(ledger) if len(ledger) else None,
         "First-attempt successes":int((success & ledger.Attempts.eq(1)).sum()),
         "Successful retries":recoveries,"Confirmed recoveries":recoveries,
         "Unresolved obligations":int((~success).sum()),"Last outcome failed":int(failed.sum()),
@@ -351,4 +410,27 @@ def history_summary(data,complete):
         "Outstanding after failure":value(ledger.loc[failed,"Value"]),
         "Repeat attempts":len(data)-len(ledger)}
     totals.update({k:v if trustworthy else None for k,v in grouped.items()})
+    if not trustworthy:
+        ledger["Recovered"] = None
+        ledger["Value"] = None
     return totals,ledger
+
+
+def attention(data, ledger):
+    """Export only confirmed, structurally valid histories that lack a final success."""
+    final = data.sort_values("sequence").drop_duplicates("payment_id", keep="last")
+    rows = ledger.loc[ledger.Latest.ne("SUCCESS")].merge(
+        final, left_on="Payment", right_on="payment_id", validate="one_to_one")
+    reasons = {"FAILED": "Latest attempt failed. Confirm current status.",
+               "PENDING": "Await provider confirmation.",
+               "UNKNOWN": "Verify outcome with provider."}
+    return pd.DataFrame({
+        "Bill reference": rows.Payment,
+        "Latest attempt date": rows.date.dt.strftime("%Y-%m-%d"),
+        "Payment amount INR": rows.paise / 100,
+        "Attempts": rows.Attempts,
+        "Latest status": rows.Latest,
+        "Failure category": failure_labels(rows),
+        "Source category": rows.get("raw_category",rows.decline_category),
+        "Review reason": rows.Latest.map(reasons),
+    }).sort_values(["Latest status", "Latest attempt date"])

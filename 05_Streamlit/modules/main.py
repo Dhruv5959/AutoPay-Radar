@@ -63,7 +63,8 @@ def select(name, label, options, default, *, multi=False, **kwargs):
     args = dict(key=widget_key(name),on_change=persist,args=(name,),**kwargs)
     if multi:
         return st.multiselect(label,options,default=saved,**args)
-    return st.selectbox(label,options,index=options.index(saved),**args)
+    return st.selectbox(label, options, index=options.index(saved),
+                        filter_mode="fuzzy" if name == "explore" else None, **args)
 
 
 @dataclass
@@ -88,7 +89,7 @@ class Workspace:
         self.names = sorted(self.e.bank.unique())
         self.defaults = m.profiles(self.panel).sort_values("approval",ascending=False).index[::4][:3].tolist()
         self.disclosure = ("Interactive portfolio demonstration using synthetic data." if self.demo
-                           else self.raw.attrs.get("disclosure", "Private analysis · Local use only · Distribution restricted"))
+                           else self.raw.attrs.get("disclosure", "Private historical analysis · Distribution restricted"))
 
     def go(self, page):
         if hasattr(self,"menu"):
@@ -102,7 +103,8 @@ class Workspace:
     def header(self,name,question,tag="Workspace"):
         context=("Full calendar · "+ui.period(self.dates)) if self.names else "Manual mode"
         if name in ("Payment Planner","Scenario Comparison","AutoPay Safety Check","Due-Date Simulator","Bounce Fee Calculator","Payment History Analysis"):
-            context="Session only"
+            context = {"Payment Planner":"Hypothetical estimate", "Scenario Comparison":"Hypothetical estimates",
+                       "Payment History Analysis":"Business payments"}.get(name,"Payment simulation")
         st.html(f'<div class="pageintro"><div><h1 class="pagehead">{name}</h1>'
                 f'<div class="sub">{question}</div></div><span class="pill">{context}</span></div>')
 
@@ -133,7 +135,7 @@ class Workspace:
                     if flag in e:
                         choices[label] = e[e[flag]]
                 with columns[2]:
-                    cohort = select("cohort","Analytical cohort",choices,"All eligible")
+                    cohort = select("cohort","Banks included in comparison",choices,"All eligible")
                     e = choices[cohort]
                 self.rank_dates = e.month.unique()
                 with columns[1]:
@@ -170,9 +172,7 @@ class Workspace:
     def toolbar(self,route):
         name,members=self.sidebar(route)
         with st.container(horizontal=True,vertical_alignment="center",key="menubar"):
-            mode="Synthetic demo" if self.demo else "Private · Local only"
-            if not self.demo and name=="Bank Intelligence":
-                mode="Private · Historical data"
+            mode="Synthetic portfolio demo" if self.demo else "Private historical analysis"
             if self.raw is None:
                 mode="Manual mode"
             st.html(f'<div class="crumb"><span>{name}</span><span class="source">{mode}</span></div>')
@@ -202,6 +202,9 @@ def run(loader, *, demonstration=True, extension=None):
         app.pages[slug] = st.Page(partial(view,app),title=name+" · AutoPay Radar",
             url_path=slug,default=slug=="home")
     page = st.navigation(list(app.pages.values()),position="hidden")
+    destination = S.pop("destination", None)
+    if destination and destination != page.url_path:
+        app.go(destination)
     app.toolbar(page.url_path)
     if S.pop("cleared",False):
         st.success("Session cleared. Inputs and saved plans have been reset.")

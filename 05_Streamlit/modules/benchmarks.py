@@ -38,7 +38,7 @@ def portfolio(values,weights):
 def historical_inputs(app,rows,n,exact,dates):
     names=[r["Bank"] for r in rows]
     values,info=benchmark(app.e,names,dates)
-    st.dataframe(info,width="stretch")
+    st.dataframe(info, placeholder="—", width="stretch")
     st.caption("Volatility is the population standard deviation. IQR is the middle half of approval rates, measured in percentage points.")
     st.caption("Standard · 12+ months. Limited · 6–11. Below six · custom rates only. Volume units are unverified. No minimum-volume screen is available.")
     with st.expander("Eligible dates by bank"):
@@ -55,4 +55,4 @@ def historical_inputs(app,rows,n,exact,dates):
     for row in rows:
         row["Approval %"]=mid[row["Bank"]]
     trend=series.reindex(dates).to_frame("Portfolio approval")
-    return rows,bounds,f"{len(series)}/{len(dates)} months",trend
+    return rows,bounds,f"{len(series)}/{len(dates)} months ({100*len(series)/len(dates):.2f}%)",trend

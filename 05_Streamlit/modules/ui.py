@@ -2,6 +2,7 @@
 from html import escape
 from base64 import b64encode
 from pathlib import Path
+import math
 import pandas as pd
 import streamlit as st
 
@@ -61,11 +62,11 @@ def table(frame, **kwargs):
         style = style.format({k:lambda x:"• "+str(x) for k in status})
     if money_cols:
         style = style.set_properties(subset=money_cols, **{"text-align":"right"})
-    st.dataframe(style, **kwargs)
+    st.dataframe(style, placeholder="—", **kwargs)
 
 
 def fmt(v, unit="%", signed=False) -> str:
-    if pd.isna(v):
+    if pd.isna(v) or not math.isfinite(v):
         return "—"
     return (f"{v:+.2f}" if signed else f"{v:.2f}") + unit
 
@@ -149,3 +150,14 @@ def stack():
 def download(table, name):
     st.download_button("Download CSV",table.to_csv(index=True, float_format="%.4f").encode("utf-8-sig"),
                        name+".csv",mime="text/csv",icon=":material/download:",on_click="ignore")
+
+@st.dialog("Replace current data?")
+def confirm_replace(message, action, *args):
+    """Only apply a replacement after an explicit choice in this session."""
+    st.write(message)
+    with st.container(horizontal=True):
+        if st.button("Keep current data"):
+            st.rerun()
+        if st.button("Confirm replacement", type="primary"):
+            action(*args)
+            st.rerun()

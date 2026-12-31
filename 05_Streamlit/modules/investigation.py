@@ -13,7 +13,7 @@ def declines(app):
         ch.series(m.monthly(e,dates)[["business","technical"]])
         return
     movement = m.changes(e,dates)
-    latest = movement.iloc[-1] if movement.Pairs.iloc[-1] else None
+    latest = movement.iloc[-1] if pd.notna(movement.Pairs.iloc[-1]) and movement.Pairs.iloc[-1] else None
     label = f"{ui.stamp(latest.name)} · {int(latest.Pairs)} pairs" if latest is not None else "No pair for final month"
     ui.cards([("Business decline",ui.fmt(e.business.mean()),"Eligible observations","Unweighted mean business decline."),
               ("Technical decline",ui.fmt(e.technical.mean()),"Eligible observations","Unweighted mean technical decline."),
@@ -38,8 +38,8 @@ def declines(app):
             st.info("Choose a wider period for a paired comparison.")
         else:
             a,b=st.columns(2)
-            start = a.selectbox("Earlier month",options[:-1],format_func=ui.stamp,index=len(options)-2)
-            end = b.selectbox("Later month",[k for k in options if k>start],format_func=ui.stamp)
+            start = a.selectbox("Earlier month",options[:-1],filter_mode=None,format_func=ui.stamp,index=len(options)-2)
+            end = b.selectbox("Later month",[k for k in options if k>start],filter_mode=None,format_func=ui.stamp)
             d = m.pair(e,start,end)
             kind = "Consecutive months" if end==start+pd.offsets.MonthBegin() else "Custom interval · not a monthly change"
             if d["count"]:
@@ -63,7 +63,7 @@ def quality(app):
     share = status.Eligible/len(data)*100
     ui.cards([("Active records",f"{len(data):,}","All collected rows","One active source slot per observation."),
               *[(k,int(v),ui.fmt(100*v/len(data))+" of active",{"Eligible":"Cleared for unweighted rates.","Provisional":"Pending record verification.","Quarantined":"Source or validation conflict."}[k]) for k,v in status.items()],
-              ("Analytical coverage",ui.fmt(share),"Eligible / active","Share of collected observations eligible for rates.")])
+              ("Usable records",ui.fmt(share),"Eligible / active","Share of collected observations eligible for rates.")])
     by = data.groupby("month")
     matrix = pd.DataFrame({"Active":by.size(),"Verified":by.verified.all(),
                            "Eligible":by.status.apply(lambda x:x.eq("Eligible").sum())}).reindex(app.dates)
@@ -82,7 +82,9 @@ def quality(app):
         ch.month_axis(f,matrix.index)
         ch.draw(f)
     a,b=st.columns(2)
-    with a,ui.block("Issues on Held Records","Provisional and quarantined observations only. Issue categories may overlap."):
+    excluded = int(data.status.ne("Eligible").sum())
+    with a,ui.block(f"Issues among {excluded:,} excluded records",
+                    "Provisional records await verification. Quarantined records have conflicts. One row can have several issues.") :
         issues = data.loc[data.status.ne("Eligible"),"issues"].str.split("|",regex=False).explode().value_counts().sort_values()
         issues = issues[issues.index!=""]
         if len(issues):
@@ -92,7 +94,8 @@ def quality(app):
             ch.draw(f,max(270,len(issues)*32))
         else:
             st.caption("No issue codes recorded.")
-    with b,ui.block("Release governance","All records · Independent checks"):
+    with b,ui.block(f"Governance checks across all {len(data):,} records",
+                    "Includes rate-eligible records. Checks overlap. Month verification uses calendar months.") :
         counts = {"Verified months":f"{matrix.Verified.sum()} of {len(matrix)}",
                   "Rate eligible":f"{len(app.e):,} of {len(data):,}","Volume eligible":int(data.volume.sum()),
                   "Publication ready":int(data.publish.sum())}
@@ -101,7 +104,7 @@ def quality(app):
                            "Reuse pending":int(data.issues.str.contains("REUSE_PENDING").sum())})
         for k,v in counts.items():
             st.html(f'<div class="row"><span>{k}</span><b>{v}</b></div>')
-        st.caption("Source verification confirms period and provenance. Rate eligibility adds identity and numeric checks. Volume eligibility requires verified units. Publication requires separate authorization.")
+        st.caption("Source verification confirms period and provenance. Rate eligibility adds identity and numeric checks. Unweighted rates can be used even when volume units are unverified. Volume analysis requires verified units. Reuse and publication require separate authorization.")
     with ui.block("Bank-month availability","Held marks identifiable exclusions. A blank identity is never assigned to a bank."):
         chosen = st.multiselect("Filter institutions",app.names,placeholder="All eligible institutions")
         if app.demo:
@@ -117,4 +120,4 @@ def quality(app):
         matrix.index = matrix.index.strftime("%Y-%m")
         matrix["Verified"]=matrix.Verified.map({True:"Confirmed",False:"Unresolved"}).fillna("Missing")
         matrix.rename(columns={"Coverage":"Coverage %"},inplace=True)
-        st.dataframe(matrix,width="stretch")
+        st.dataframe(matrix, placeholder="—", width="stretch")

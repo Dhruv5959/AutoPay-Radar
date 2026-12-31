@@ -95,6 +95,10 @@ def home(app):
 
 def methodology(app):
     app.header("Methodology","How a monthly bank observation becomes a defensible comparison.","Project")
+    st.write("A customer can try to pay the same bill several times. Count attempts to investigate failures, then group them by bill to check recovery. Bank trends answer a separate question about institutions reporting each month.")
+    with st.expander("How we check your payment history"):
+        st.write("We check references, dates and amounts before counting attempts. Only successes and failures enter the approval rate. Pending and unknown results stay visible.")
+        st.write("Bill results require complete histories with consecutive retry numbers, consistent amounts and chronological dates. A successful retry counts once. Confirm settlement with the provider.")
     ui.workflow()
     ui.note("The original study uses access-restricted execution reports. This portfolio demo generates independent fictional institutions and outcomes. All quality statuses are simulated."
             if app.demo else "This local workspace reads verified release records. Its separate portfolio counterpart uses independent fictional data.")
@@ -132,17 +136,18 @@ def methodology(app):
 
 def about(app):
     app.header("About the Project","AutoPay Radar · Developed by Dhruv Patel","Project")
-    with ui.block("Why AutoPay Radar?","Banking analytics · Portfolio case study"):
-        st.write("Businesses can review payment attempts and plan collections. Individuals can simulate upcoming bills. Bank Intelligence provides separate reporting context.")
-        ui.workflow()
-    for label,copy in [
-        ("Objectives","Make comparable reporting periods easy to choose, preserve evidence behind each exclusion and explain approval movements in plain language."),
-        ("Capabilities","Trace bank histories, compare shared months, test peer thresholds and separate operating signals from changes in reporting coverage."),
-        ("Architecture","The original pipeline separates source evidence, validated facts and analytical views. The public Streamlit app builds a seeded simulation in memory. Plotly renders the charts."),
-        ("Limitations","Rates are unweighted. Rankings describe observed institutions. Missing dates limit continuity, and performance classifications are exploratory."),
-        ("Future work","Evaluate additional verified reporting periods, improve keyboard navigation and expand sensitivity analysis after review.")]:
-        with ui.block(label):
-            st.write(copy)
-    ui.stack()
+    with ui.block("What problem does it solve?"):
+        st.write("Owners need to know which bills still need attention after retries. Households need to see when cash could run short. Analysts need consistent comparisons across banks.")
+    with ui.block("Where the numbers come from"):
+        st.write("Business reports use the payment attempts you confirm. Personal simulations follow your schedule in date order. " +
+                 ("The portfolio generates fictional bank histories independently." if app.demo else
+                  "The private edition reads verified monthly bank records from an Excel workbook."))
+        st.write("Every row is checked before use. Missing dates remain gaps. A bank average gives each usable monthly record equal weight. It cannot predict your collection rate.")
+    with ui.block("How the application works"):
+        st.write("Python handles calculations. Pandas cleans, validates and groups rows. Streamlit runs the interface and server. Plotly draws interactive charts.")
+        st.write("In the wider research project, Excel supports source review, MySQL supports historical analysis and Power BI provides separate reporting. This application runs without a database connection.")
+    st.caption("Use anonymous test inputs. Approval does not confirm settlement. Simulations depend on timing and assumptions.")
     with st.container(horizontal=True):
+        app.link("methodology", "How calculations work", "about_method", "secondary")
+        app.link("privacy", "How files are handled", "about_privacy", "secondary")
         contacts()
